@@ -52,6 +52,9 @@
 5. **明星桌布時鐘**
    * 結合高畫質美圖與即時時鐘顯示的個人化桌面 Web 應用。
    * *使用技術*：LocalStorage API, Date & Time API, Tailwind CSS。
+6. **晴光市場與大同大學美食指南**
+   * 台北市大同大學與德惠街（晴光市場）區域飲食生態研析儀表板，彙整 17 間指標餐飲價格光譜、晝夜雙軌空間拓樸與互動業態檢索表。
+   * *使用技術*：Chart.js API, HTML5 Canvas API, SVG Data Visualization, Lucide Icons。
 
 ---
 

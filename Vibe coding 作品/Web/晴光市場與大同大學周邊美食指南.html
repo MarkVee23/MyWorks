@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>台北市大同大學與德惠街區域飲食生態學｜空間與消費研析儀表板</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --border-secondary: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e7eff2;
+      --tertiary: #785008;
+      --tag-bg: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --warning: #785008;
+      --focus: #1f4e5f;
+      --backdrop: rgba(23, 24, 26, 0.56);
+
+      /* Fonts (Non-Latin first) */
+      --font-headline: 'Noto Serif TC', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --modal-shadow: 0 20px 48px rgba(23, 24, 26, 0.22);
+      --card-hover-shadow: 0 8px 20px rgba(23, 24, 26, 0.08);
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.375rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+    }
+    .dossier-meta-en {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Editorial Header */
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.22;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      line-height: 1.5;
+    }
+    .hero-summary {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .aside-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .aside-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .aside-stat-item {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-xs);
+    }
+    .aside-stat-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .aside-stat-lbl {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Section headings */
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-deck {
+      font-size: var(--body-size);
+      color: var(--secondary);
+      font-weight: 500;
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* KPI Grid (4 interactive clickable figure cards) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .kpi-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      min-height: 224px;
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      border-top: 3px solid var(--outline);
+    }
+    .kpi-card[data-accent="1"] { border-top-color: var(--data-1); }
+    .kpi-card[data-accent="2"] { border-top-color: var(--data-2); }
+    .kpi-card[data-accent="3"] { border-top-color: var(--data-4); }
+    .kpi-card[data-accent="4"] { border-top-color: var(--data-3); }
+
+    .kpi-card:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-2px);
+      box-shadow: var(--card-hover-shadow);
+    }
+    .kpi-card:active {
+      transform: translateY(0);
+    }
+    .kpi-card.is-selected {
+      background-color: var(--surface-container);
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--badge-radius);
+    }
+    .kpi-tag {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      background: var(--tag-bg);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.625rem, 1.35rem + 0.9vw, 2.05rem);
+      line-height: 1.15;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .kpi-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .kpi-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+      line-height: 1.5;
+    }
+
+    .kpi-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .kpi-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--secondary);
+    }
+    .kpi-card:hover .kpi-cta {
+      color: var(--primary);
+    }
+
+    /* Inline Quick Expand / Active KPI Preview Bar */
+    .kpi-inline-strip {
+      margin-top: var(--space-md);
+      background: var(--surface-container);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .kpi-inline-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 72ch;
+    }
+    .kpi-inline-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      border-color: var(--border-secondary);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Two-column Analytical Band */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .panel-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .chart-box {
+      position: relative;
+      min-height: 410px;
+      width: 100%;
+    }
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Spatial Corridor & Dual-Track SVG Panel */
+    .track-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .track-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-secondary);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .track-btn:hover {
+      background: var(--surface-container);
+    }
+    .track-btn.is-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .spatial-map-wrap {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 300px;
+    }
+    .spatial-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .map-road {
+      stroke: var(--outline-variant);
+      stroke-linecap: round;
+    }
+    .map-road-main {
+      stroke: var(--border-secondary);
+      stroke-width: 10;
+    }
+    .map-road-dehui {
+      stroke: var(--primary-container);
+      stroke-width: 12;
+      opacity: 0.45;
+    }
+    .map-road-dehui-core {
+      stroke: var(--outline);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+    .map-zone-campus {
+      fill: var(--secondary-soft);
+      stroke: var(--secondary);
+      stroke-width: 1.5;
+    }
+    .map-zone-market {
+      fill: var(--tag-bg);
+      stroke: var(--tertiary);
+      stroke-width: 1.25;
+    }
+    .map-label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .map-label-bold {
+      font-family: var(--font-body);
+      font-size: 12px;
+      fill: var(--on-surface);
+      font-weight: 700;
+    }
+    .map-node {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .map-node-circle {
+      transition: r var(--dur-micro) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out);
+    }
+    .map-node:hover .map-node-circle {
+      stroke: var(--on-surface);
+      stroke-width: 2.5;
+    }
+    .map-node.is-dimmed {
+      opacity: 0.22;
+    }
+    .map-node-caption {
+      font-family: var(--font-body);
+      font-size: 10px;
+      fill: var(--on-surface);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .track-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .telemetry-cell {
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .telemetry-k {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .telemetry-v {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    /* Structural Mechanisms 3-column Grid */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .mechanism-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .mechanism-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .mechanism-title {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .mechanism-body {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+    .mechanism-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: 1.25rem;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Directory Controls & Table */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      border-top: var(--section-rule);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 180px;
+      flex: 1 1 200px;
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .control-input, .control-select {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-container-low);
+      border: 1px solid var(--border-secondary);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .control-select {
+      padding-right: 2rem;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .filter-pill {
+      min-height: 44px;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-secondary);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table.directory-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    table.directory-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: 0.85rem 1rem;
+      white-space: nowrap;
+    }
+    table.directory-table tbody tr {
+      border-bottom: 1px solid var(--outline-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.directory-table tbody tr:hover {
+      background-color: var(--surface-container);
+    }
+    table.directory-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    table.directory-table td {
+      padding: 0.85rem 1rem;
+      vertical-align: top;
+    }
+    .td-name {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .td-address {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+    .td-price {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .badge-tier {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .badge-tier-budget { background: var(--secondary-soft); color: var(--secondary); }
+    .badge-tier-value { background: var(--tag-bg); color: var(--tertiary); }
+    .badge-tier-cafe { background: var(--surface-container-high); color: var(--on-surface); }
+    .badge-tier-fine { background: var(--primary); color: var(--on-primary); }
+
+    .empty-state {
+      padding: var(--space-xl);
+      text-align: center;
+      color: var(--on-surface-variant);
+    }
+
+    /* Deep-Dive Analytical Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-dialog {
+      background: var(--background);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--modal-shadow);
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .modal-backdrop.is-open .modal-dialog {
+      transform: translateY(0);
+    }
+    .modal-header {
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--section-rule);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .modal-header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .modal-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .modal-metric-banner {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--border-secondary);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover {
+      background: var(--surface-container-high);
+    }
+
+    .modal-body {
+      padding: var(--space-lg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .modal-analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .modal-block {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .modal-block-title {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .modal-block p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.65;
+    }
+    .modal-stores-strip {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .modal-store-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .modal-store-chip {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .modal-store-chip strong {
+      display: block;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .modal-store-chip span {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .modal-footer {
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-lg);
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .modal-nav-group {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    /* Container queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 399px) {
+      .track-telemetry { grid-template-columns: 1fr; }
+    }
+
+    /* Footer */
+    .source-footer {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .source-footer h3 {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Responsive mobile */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .analytics-grid,
+      .modal-analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .track-telemetry {
+        grid-template-columns: 1fr;
+      }
+      .modal-body {
+        padding: var(--space-md);
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header Dossier -->
+    <header class="hero-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">DOSSIER · 區域研究</span>
+          <span class="dossier-meta">台北市中山區 / 大同區交界 · 德惠街—雙城街—農安街軸線</span>
+        </div>
+        <span class="dossier-meta dossier-meta-en">URBAN CULINARY ECOLOGY · 17 ESTABLISHMENTS INDEXED</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="title">台北市大同大學與德惠街區域飲食生態學</h1>
+          <p class="standfirst">從校園平價經濟到精緻餐飲產業之空間地景、晝夜雙軌與客群分流研析</p>
+          <p class="hero-summary">
+            德惠街作為連接中山北路與新生高架道路的東西向幹道，形塑了一個高度分層卻共生互補的微型飲食生態圈。本互動式儀表板彙整 17 個代表性餐飲節點，呈現單一街區如何在時間軸與空間巷弄上無縫承載新台幣 15 元的散步銅板點心至 1,800 元以上的無菜單鐵板燒與割烹私廚。
+          </p>
+        </div>
+
+        <aside class="aside-box" aria-label="研究關鍵摘要數據">
+          <div class="aside-title">
+            <i data-lucide="compass" aria-hidden="true" width="15" height="15"></i>
+            <span>生態系核心觀測指標</span>
+          </div>
+          <div class="aside-stats">
+            <div class="aside-stat-item">
+              <div class="aside-stat-val">NT$15–2,000</div>
+              <div class="aside-stat-lbl">全區消費單價跨度</div>
+            </div>
+            <div class="aside-stat-item">
+              <div class="aside-stat-val">3 大客群</div>
+              <div class="aside-stat-lbl">師生 / 上班族 / 商務夜貓</div>
+            </div>
+            <div class="aside-stat-item">
+              <div class="aside-stat-val">晝夜雙軌</div>
+              <div class="aside-stat-lbl">時空錯置共存機制</div>
+            </div>
+            <div class="aside-stat-item">
+              <div class="aside-stat-val">17 家</div>
+              <div class="aside-stat-lbl">具代表性研究樣本</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <!-- Section 1: Interactive KPI Cards -->
+    <section aria-labelledby="sec-kpi-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">01 · KEY METRICS</span>
+          <span class="dossier-meta">點擊任一數據圖卡展開完整空間地景、晝夜機制與客群分流研析</span>
+        </div>
+        <span class="dossier-meta dossier-meta-en">INTERACTIVE KPI CARDS</span>
+      </div>
+
+      <h2 id="sec-kpi-heading" class="section-title">四大關鍵飲食生態 KPI 指標</h2>
+      <p class="section-deck">點選下方圖卡開啟深度研析彈窗，檢視價格帶背後的商業邏輯、空間區位與客群結構。</p>
+
+      <div class="kpi-grid" style="margin-top: var(--space-md);">
+        <!-- KPI 1 -->
+        <button type="button" class="figure-card kpi-card" id="kpi-card-campus" data-accent="1" onclick="openKpiModal('campus')">
+          <div>
+            <div class="kpi-top">
+              <span class="index-num">KPI 01</span>
+              <span class="kpi-tag">校園與銅板基底</span>
+            </div>
+            <div class="kpi-value">NT$50–100</div>
+            <div class="kpi-title">校園平價經濟與銅板庶民帶</div>
+            <p class="kpi-desc">涵蓋大同大學 B1/1F 學餐、萊爾富學生證 75 折，及巷弄內 NT$15–50 的豬血糕、紅豆餅與甜甜圈。</p>
+          </div>
+          <div class="kpi-footer">
+            <span>涵蓋 6 個主要平價節點</span>
+            <span class="kpi-cta">展開深度研析 <i data-lucide="arrow-up-right" aria-hidden="true" width="15" height="15"></i></span>
+          </div>
+        </button>
+
+        <!-- KPI 2 -->
+        <button type="button" class="figure-card kpi-card" id="kpi-card-curry" data-accent="2" onclick="openKpiModal('curry')">
+          <div>
+            <div class="kpi-top">
+              <span class="index-num">KPI 02</span>
+              <span class="kpi-tag">高 CP 值規模經濟</span>
+            </div>
+            <div class="kpi-value">NT$125–195</div>
+            <div class="kpi-title">十巷咖哩「免費續飯加醬」模式</div>
+            <p class="kpi-desc">雙城街 10 巷代表地標。標準化備料與極高翻桌率消化無限續加成本，附半熟蛋、生菜與水果。</p>
+          </div>
+          <div class="kpi-footer">
+            <span>學生與小資族剛性主食</span>
+            <span class="kpi-cta">展開深度研析 <i data-lucide="arrow-up-right" aria-hidden="true" width="15" height="15"></i></span>
+          </div>
+        </button>
+
+        <!-- KPI 3 -->
+        <button type="button" class="figure-card kpi-card" id="kpi-card-finedining" data-accent="3" onclick="openKpiModal('finedining')">
+          <div>
+            <div class="kpi-top">
+              <span class="index-num">KPI 03</span>
+              <span class="kpi-tag">夜間高階宴飲</span>
+            </div>
+            <div class="kpi-value">NT$1,800+10%</div>
+            <div class="kpi-title">高單價精饌無菜單與私廚聚落</div>
+            <p class="kpi-desc">魚貫鐵板燒 16 道海陸 A5 和牛五吃、二十番 10 道割烹及隱食家全預約私廚包廂，承接商務宴客。</p>
+          </div>
+          <div class="kpi-footer">
+            <span>與銅板小吃並存同街區</span>
+            <span class="kpi-cta">展開深度研析 <i data-lucide="arrow-up-right" aria-hidden="true" width="15" height="15"></i></span>
+          </div>
+        </button>
+
+        <!-- KPI 4 -->
+        <button type="button" class="figure-card kpi-card" id="kpi-card-heritage" data-accent="4" onclick="openKpiModal('heritage')">
+          <div>
+            <div class="kpi-top">
+              <span class="index-num">KPI 04</span>
+              <span class="kpi-tag">品牌信任與跨代傳承</span>
+            </div>
+            <div class="kpi-value">1975 / 雙榜</div>
+            <div class="kpi-title">老字號與米其林必比登推薦</div>
+            <p class="kpi-desc">黃記魯肉飯獲必比登與亞洲之粹雙榜肯定；欣葉創始店、三代德惠米粉湯、双妹嘜與隱食家築起品牌護城河。</p>
+          </div>
+          <div class="kpi-footer">
+            <span>橫跨 50 年在地飲食記憶</span>
+            <span class="kpi-cta">展開深度研析 <i data-lucide="arrow-up-right" aria-hidden="true" width="15" height="15"></i></span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Inline preview bar reminding quick navigation -->
+      <div class="kpi-inline-strip" role="region" aria-label="當前選取指標快速導覽">
+        <div class="kpi-inline-text">
+          <span class="kpi-inline-label" id="inline-kpi-label">QUICK ACCESS · 建議先點擊上方任一張 KPI 圖卡</span>
+          <span id="inline-kpi-summary">系統將開啟完整的空間地景、晝夜雙軌機制與客群分流分析面板，亦可直接套用篩選至下方 17 家餐廳名錄。</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="inline-open-btn" onclick="openKpiModal(activeKpiKey)">
+          <i data-lucide="maximize-2" aria-hidden="true" width="15" height="15"></i>
+          開啟「校園平價經濟」深度分析
+        </button>
+      </div>
+    </section>
+
+    <!-- Section 2: Analytics & Spatial Dual-Track Explorer -->
+    <section aria-labelledby="sec-spatial-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">02 · SPATIAL &amp; PRICE ECOLOGY</span>
+          <span class="dossier-meta">價格光譜跨度分析與德惠街晝夜雙軌空間拓樸</span>
+        </div>
+        <span class="dossier-meta dossier-meta-en">DUAL-TRACK MECHANISM</span>
+      </div>
+
+      <h2 id="sec-spatial-heading" class="section-title">空間地景與價格階層對照</h2>
+      <p class="section-deck">左側呈現全區 17 家指標餐飲的單人消費光譜；右側可切換「全時段／日間軌道／夜間軌道」觀察空間機能如何錯開。</p>
+
+      <div class="analytics-grid" style="margin-top: var(--space-md);">
+        <!-- Left Chart Panel -->
+        <article class="figure-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">17 間指標餐飲單價光譜分布 (NT$)</h3>
+              <p class="panel-subtitle">依平均消費上限排序 · 點擊長條可檢視該店深度檔案</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleChartScale()" id="scale-toggle-btn">
+              切換為對數尺度
+            </button>
+          </div>
+          <div class="chart-box">
+            <canvas id="priceChart" aria-label="台北市大同大學與德惠街 17 間指標餐飲消費價格分布橫條圖"></canvas>
+          </div>
+          <div class="legend-strip">
+            <span class="legend-item"><span class="legend-dot" style="background: var(--data-1);"></span>校園與銅板庶民</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--data-2);"></span>高CP飽足與鍋物</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--data-3);"></span>第三空間咖啡甜品</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--data-4);"></span>高階私廚與無菜單</span>
+          </div>
+        </article>
+
+        <!-- Right Spatial Corridor & Dual-Track SVG Panel -->
+        <article class="figure-card card-wrapper">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">德惠街晝夜雙軌空間拓樸圖</h3>
+              <p class="panel-subtitle">切換時段觀察同街區內的時空錯置與節點點亮狀態</p>
+            </div>
+          </div>
+
+          <div class="track-controls" role="group" aria-label="晝夜雙軌時段切換">
+            <button type="button" class="track-btn is-active" id="track-all" onclick="setTrackMode('all')">
+              <i data-lucide="layers" aria-hidden="true" width="15" height="15"></i> 全日複合生態
+            </button>
+            <button type="button" class="track-btn" id="track-day" onclick="setTrackMode('day')">
+              <i data-lucide="sun" aria-hidden="true" width="15" height="15"></i> 日間軌道 (07–17h)
+            </button>
+            <button type="button" class="track-btn" id="track-night" onclick="setTrackMode('night')">
+              <i data-lucide="moon" aria-hidden="true" width="15" height="15"></i> 夜間軌道 (17:30–深夜)
+            </button>
+          </div>
+
+          <div class="spatial-map-wrap">
+            <svg class="spatial-svg" viewBox="0 0 540 340" role="img" aria-labelledby="svg-map-title">
+              <title id="svg-map-title">大同大學與德惠街飲食生態空間廊道示意圖</title>
+
+              <!-- Surrounding Context Labels -->
+              <text x="16" y="20" class="map-label">北：圓山花博園區 / 台北市立美術館</text>
+              <text x="345" y="20" class="map-label">東：晴光市場 / 新生高架</text>
+              <text x="16" y="330" class="map-label">南：民權西路 / 雙連商圈 / 條通延伸</text>
+
+              <!-- Vertical Arterials -->
+              <line x1="95" y1="35" x2="95" y2="310" class="map-road map-road-main" />
+              <text x="58" y="295" class="map-label" transform="rotate(-90 58 295)">中山北路三段</text>
+
+              <line x1="255" y1="55" x2="255" y2="305" class="map-road map-road-main" />
+              <text x="262" y="298" class="map-label">雙城街（日夜夜市輪替）</text>
+
+              <line x1="470" y1="35" x2="470" y2="310" class="map-road map-road-main" />
+              <text x="480" y="240" class="map-label" transform="rotate(-90 480 240)">林森北路 / 新生高架</text>
+
+              <!-- Horizontal Main Corridor: Dehui Street -->
+              <line x1="40" y1="165" x2="515" y2="165" class="map-road-dehui" />
+              <line x1="40" y1="165" x2="515" y2="165" class="map-road-dehui-core" />
+              <text x="145" y="152" class="map-label-bold">德惠街核心廊道（東西向高密度混價帶）</text>
+
+              <!-- Horizontal Secondary Street: Nong'an Street -->
+              <line x1="95" y1="235" x2="470" y2="235" class="map-road" stroke-width="6" />
+              <text x="330" y="250" class="map-label">農安街（2巷甜品聚落）</text>
+
+              <!-- Campus Zone -->
+              <rect x="20" y="50" width="68" height="98" rx="6" class="map-zone-campus" />
+              <text x="54" y="92" text-anchor="middle" class="map-label-bold">大同</text>
+              <text x="54" y="108" text-anchor="middle" class="map-label-bold">大學</text>
+              <text x="54" y="124" text-anchor="middle" class="map-label">B1/1F學餐</text>
+
+              <!-- Qingguang Market / Shuangcheng Night Market Zone -->
+              <rect x="275" y="75" width="115" height="58" rx="6" class="map-zone-market" />
+              <text x="332" y="99" text-anchor="middle" class="map-label-bold">晴光市場</text>
+              <text x="332" y="115" text-anchor="middle" class="map-label">散步甜點聚落</text>
+
+              <!-- Interactive Store Nodes -->
+              <!-- 1. Campus Canteen -->
+              <g class="map-node" data-track="day" onclick="openStoreModalById(1)">
+                <circle cx="72" cy="140" r="8" class="map-node-circle" fill="var(--data-1)" />
+                <text x="20" y="158" class="map-node-caption">學餐(NT$50–100)</text>
+              </g>
+
+              <!-- 2. Xinye -->
+              <g class="map-node" data-track="both" onclick="openStoreModalById(16)">
+                <circle cx="240" cy="65" r="8" class="map-node-circle" fill="var(--data-4)" />
+                <text x="150" y="68" class="map-node-caption">欣葉創始店(1977)</text>
+              </g>
+
+              <!-- 3. Lane 10 Curry -->
+              <g class="map-node" data-track="both" onclick="openStoreModalById(2)">
+                <circle cx="245" cy="116" r="9" class="map-node-circle" fill="var(--data-2)" />
+                <text x="148" y="119" class="map-node-caption">十巷咖哩(免費續加)</text>
+              </g>
+
+              <!-- 4. Qingguang Red Bean & Crispy Donut -->
+              <g class="map-node" data-track="day" onclick="openStoreModalById(9)">
+                <circle cx="290" cy="126" r="7" class="map-node-circle" fill="var(--data-3)" />
+                <text x="298" y="146" class="map-node-caption">紅豆餅/甜甜圈</text>
+              </g>
+
+              <!-- 5. That Dessert & HOUSE CAFE (Dehui 4 / 4-1) -->
+              <g class="map-node" data-track="day" onclick="openStoreModalById(5)">
+                <circle cx="122" cy="176" r="8" class="map-node-circle" fill="var(--data-3)" />
+                <text x="104" y="196" class="map-node-caption">那個甜品 / HOUSE</text>
+              </g>
+
+              <!-- 6. Inns+ & Ershifan (Dehui 20-22) -->
+              <g class="map-node" data-track="night" onclick="openStoreModalById(11)">
+                <circle cx="195" cy="172" r="9" class="map-node-circle" fill="var(--data-4)" />
+                <text x="155" y="212" class="map-node-caption">隱食家 / 二十番(私廚割烹)</text>
+              </g>
+
+              <!-- 7. Dehui Rice Noodles & Lobby Coffee & Pork Blood Cake -->
+              <g class="map-node" data-track="day" onclick="openStoreModalById(3)">
+                <circle cx="355" cy="170" r="8" class="map-node-circle" fill="var(--data-1)" />
+                <text x="315" y="192" class="map-node-caption">米粉湯 / 豬血糕 / 拉比</text>
+              </g>
+
+              <!-- 8. Shuang Mei Ma -->
+              <g class="map-node" data-track="both" onclick="openStoreModalById(8)">
+                <circle cx="285" cy="235" r="7" class="map-node-circle" fill="var(--data-3)" />
+                <text x="200" y="253" class="map-node-caption">双妹嘜港式燉奶</text>
+              </g>
+
+              <!-- 9. Huang Ji Lu Rou Fan -->
+              <g class="map-node" data-track="both" onclick="openStoreModalById(17)">
+                <circle cx="105" cy="285" r="8" class="map-node-circle" fill="var(--data-1)" />
+                <text x="118" y="289" class="map-node-caption">黃記魯肉飯(必比登)</text>
+              </g>
+
+              <!-- 10. Yuguan Teppanyaki & Allson Kitchen -->
+              <g class="map-node" data-track="night" onclick="openStoreModalById(13)">
+                <circle cx="465" cy="168" r="9" class="map-node-circle" fill="var(--data-4)" />
+                <text x="392" y="148" class="map-node-caption">魚貫鐵板燒(NT$1,800+10%)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="track-telemetry" aria-live="polite">
+            <div class="telemetry-cell">
+              <div class="telemetry-k">當前活躍生態</div>
+              <div class="telemetry-v" id="tel-mode">全日雙軌並存 (17 家)</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-k">主力消費客群</div>
+              <div class="telemetry-v" id="tel-cohort">師生・上班族・夜貓賓客</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-k">單人消費跨度</div>
+              <div class="telemetry-v" id="tel-price">NT$15 – NT$2,000</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Micro-Economic & Spatial Mechanisms -->
+    <section aria-labelledby="sec-mech-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">03 · ECOLOGICAL INSIGHTS</span>
+          <span class="dossier-meta">都市飲食地理學與微型經濟學核心洞察</span>
+        </div>
+        <span class="dossier-meta dossier-meta-en">STRUCTURAL RESILIENCE</span>
+      </div>
+
+      <h2 id="sec-mech-heading" class="section-title">為何德惠街未走向單一低價化或全面仕紳化？</h2>
+      <p class="section-deck">三大結構性機制支撐起該街區「平民溫度」與「精饌高端」並存的動態平衡。</p>
+
+      <div class="card-grid-3" style="margin-top: var(--space-md);">
+        <article class="mechanism-card">
+          <div class="mechanism-head">
+            <span class="index-num">01</span>
+            <h3 class="mechanism-title">價格雙軌與時空錯置</h3>
+          </div>
+          <p class="mechanism-body">
+            同一條街道能無縫包容 NT$25 豬血糕與 NT$1,800+10% 鐵板燒，關鍵在於時間軸上的消費客群完全錯開。
+          </p>
+          <ul class="mechanism-list">
+            <li><strong>日間撐盤：</strong>大同大學師生與周邊辦公族撐起百元學餐、簡餐與外帶輕食基本盤。</li>
+            <li><strong>夜間填補：</strong>條通延伸的商務賓客、老饕與夜貓族填補私廚包廂與無菜單割烹產能。</li>
+            <li><strong>夜市輪替：</strong>雙城街夜市日夜攤位輪替與 24 小時小吃構築全天候供給網。</li>
+          </ul>
+        </article>
+
+        <article class="mechanism-card">
+          <div class="mechanism-head">
+            <span class="index-num">02</span>
+            <h3 class="mechanism-title">校園第三空間棲息聚落</h3>
+          </div>
+          <p class="mechanism-body">
+            因周邊缺乏大型複合商場，德惠街巷弄內的甜品與咖啡館承擔了學生課後討論、自習與社交機能。
+          </p>
+          <ul class="mechanism-list">
+            <li><strong>That Dessert：</strong>不限時、NT$55–80 滑嫩豆花搭配大量吉伊卡哇公仔，成為校園後花園。</li>
+            <li><strong>HOUSE CAFE：</strong>結合寵物美容住宿、毛孩免牽繩落地與無添加寵物鮮食，吸引飼主聚會。</li>
+            <li><strong>Lobby Coffee：</strong>北歐簡約與復古家具搭配黑糖布丁、髒髒咖啡，滿足遠端工作者獨處需求。</li>
+          </ul>
+        </article>
+
+        <article class="mechanism-card">
+          <div class="mechanism-head">
+            <span class="index-num">03</span>
+            <h3 class="mechanism-title">通膨下的高 CP 值營運韌性</h3>
+          </div>
+          <p class="mechanism-body">
+            面對食材成本上漲，瞄準學生客群的業者透過流程設計與翻桌率極大化來消化價格壓力。
+          </p>
+          <ul class="mechanism-list">
+            <li><strong>十巷咖哩：</strong>理工與管理背景主理人標準化熬醬與炸物流程，以高翻桌率支撐免費加飯加醬。</li>
+            <li><strong>什玖日式鍋物：</strong>設定 NT$299–399 門檻，藉二十餘種蔬菜自助吧與咖哩飯吸引團體學生聚餐。</li>
+            <li><strong>品牌溢價外溢：</strong>密集客流降低單店行銷成本，吸引米其林必比登品牌「隱食家」進駐設點。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Filterable 17-Establishment Directory -->
+    <section aria-labelledby="sec-dir-heading" id="directory-section">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">04 · ESTABLISHMENT INDEX</span>
+          <span class="dossier-meta">台北市大同大學—德惠街—晴光商圈 17 家研究樣本完整名錄</span>
+        </div>
+        <span class="dossier-meta dossier-meta-en">SEARCHABLE &amp; SORTABLE REGISTRY</span>
+      </div>
+
+      <h2 id="sec-dir-heading" class="section-title">全區飲食業態與價位互動檢索表</h2>
+      <p class="section-deck">依業態分層、關鍵字搜尋或單價排序；點擊任一店家列即可開啟詳細菜單特色與生態定位分析。</p>
+
+      <div class="controls-bar" style="margin-top: var(--space-md);">
+        <div class="control-group">
+          <label for="dir-search" class="control-label">搜尋店名、街道或招牌餐點</label>
+          <input type="search" id="dir-search" class="control-input" placeholder="例如：十巷、豆花、和牛、米粉湯…" oninput="applyDirectoryFilters()">
+        </div>
+
+        <div class="control-group" style="max-width: 240px;">
+          <label for="dir-sort" class="control-label">排序方式</label>
+          <select id="dir-sort" class="control-select" onchange="applyDirectoryFilters()">
+            <option value="default">預設研析順序</option>
+            <option value="price-asc">平均單價：由低至高</option>
+            <option value="price-desc">平均單價：由高至低</option>
+          </select>
+        </div>
+
+        <div class="control-group" style="flex: 2 1 360px;">
+          <span class="control-label">生態業態篩選</span>
+          <div class="filter-pills" role="group" aria-label="依生態業態篩選店家">
+            <button type="button" class="filter-pill is-active" data-tier="all" onclick="setTierFilter('all')">全部 (17)</button>
+            <button type="button" class="filter-pill" data-tier="budget" onclick="setTierFilter('budget')">校園與庶民小吃</button>
+            <button type="button" class="filter-pill" data-tier="value" onclick="setTierFilter('value')">高CP飽足與鍋物</button>
+            <button type="button" class="filter-pill" data-tier="cafe" onclick="setTierFilter('cafe')">咖啡與港台甜品</button>
+            <button type="button" class="filter-pill" data-tier="fine" onclick="setTierFilter('fine')">私廚無菜單與名店</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="directory-table">
+          <thead>
+            <tr>
+              <th>店家名稱與地址</th>
+              <th>生態分層</th>
+              <th>平均消費區間</th>
+              <th>招牌餐點與營運亮點</th>
+              <th>主要客群 / 時段</th>
+            </tr>
+          </thead>
+          <tbody id="directory-tbody"></tbody>
+        </table>
+        <div id="directory-empty" class="empty-state" hidden>
+          <p>找不到符合條件的餐飲店家，請清除搜尋條件或切換為「全部」檢視。</p>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetDirectoryFilters()">重設所有篩選條件</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="source-footer">
+      <h3>資料來源與研析說明</h3>
+      <p style="margin: 0;">
+        本儀表板內容彙整自〈台北市大同大學與德惠街區域飲食生態學：從校園經濟到精緻餐飲產業之空間與消費研析〉研究文本，涵蓋大同大學器材系美食指南、十巷咖哩、德惠米粉湯、無名豬血糕、That Dessert 那個甜品、HOUSE CAFE、Lobby Coffee 拉比咖啡、双妹嘜養生甜品、晴光紅豆餅、脆皮鮮奶甜甜圈、隱食家 Inns+ 德惠店、二十番酒食料理、魚貫鐵板燒、Allson Kitchen、什玖日式鍋物、欣葉台菜創始店及黃記魯肉飯之公開餐點、地址與價位區間紀錄（金額均以新台幣計價；實際供應與售價依各店家現場公告為準）。
+      </p>
+    </footer>
+  </div>
+
+  <!-- Deep-Dive Analytical Modal -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-header-meta">
+            <span class="dossier-pill" id="modal-pill">KPI 深度研析</span>
+            <span class="modal-metric-banner" id="modal-metric"></span>
+          </div>
+          <h2 class="modal-title" id="modal-title"></h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal()" aria-label="關閉詳細分析視窗">
+          <i data-lucide="x" aria-hidden="true" width="20" height="20"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" id="modal-body-content"></div>
+
+      <div class="modal-footer">
+        <div class="modal-nav-group" id="modal-nav-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="modal-prev-btn" onclick="stepKpiModal(-1)">
+            <i data-lucide="chevron-left" aria-hidden="true" width="15" height="15"></i> 上一項指標
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="modal-next-btn" onclick="stepKpiModal(1)">
+            下一項指標 <i data-lucide="chevron-right" aria-hidden="true" width="15" height="15"></i>
+          </button>
+        </div>
+        <div class="modal-nav-group">
+          <button type="button" class="btn btn-primary btn-sm" id="modal-filter-btn" onclick="jumpToDirectoryFromModal()">
+            於名錄中篩選此族群店家
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Complete 17-establishment dataset grounded in source text
+    const establishments = [
+      {
+        id: 1,
+        name: `大同大學學餐`,
+        address: `台北市中山區中山北路三段40號（校內 B1 / 1F）`,
+        tier: `budget`,
+        tierLabel: `校園與庶民小吃`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 50,
+        priceMax: 100,
+        priceText: `NT$50 – NT$100`,
+        highlights: `蓋飯、義大利麵、便當自助餐、熱滷味、B1口碑早餐店（積點優惠）；1F 萊爾富憑學生證享 75 折`,
+        audience: `校內學生、教職員｜日間為主`,
+        analysis: `大同大學內部餐飲供給集中於學生活動中心 1F 與 B1，以高度價格敏感性為核心，平均消費壓低於百元內，成為全區最低門檻的日常剛性餐飲基底。`
+      },
+      {
+        id: 2,
+        name: `十巷咖哩`,
+        address: `台北市中山區雙城街10巷25-1號`,
+        tier: `value`,
+        tierLabel: `高CP飽足與鍋物`,
+        kpiGroup: `curry`,
+        track: `both`,
+        priceMin: 125,
+        priceMax: 195,
+        priceText: `NT$125 – NT$195`,
+        highlights: `厚逾1公分炸豬排咖哩、巨無霸唐揚雞咖哩、雙拼咖哩；附半熟荷包蛋、生菜與新鮮水果；內用免費無限續加白飯與咖哩醬`,
+        audience: `大同大學學生、小資上班族｜午晚尖峰`,
+        analysis: `由理工與管理背景主理人創立，將香料調配與高湯熬煮標準化，以極高翻桌率與出餐效率消化「免費續飯加醬」的食材成本壓力，是校門外最具代表性的高飽足主食地標。`
+      },
+      {
+        id: 3,
+        name: `德惠米粉湯`,
+        address: `台北市中山區德惠街111-1號`,
+        tier: `budget`,
+        tierLabel: `校園與庶民小吃`,
+        kpiGroup: `heritage`,
+        track: `day`,
+        priceMin: 40,
+        priceMax: 120,
+        priceText: `NT$40 – NT$120`,
+        highlights: `新竹細米粉湯、古早味粄條、瘦肉多皮薄Q彈肉丸；大骨與油豆腐蘿蔔清甜高湯；滷鴨蛋、多汁花干、乾淨軟嫩豬肺與鮮脆豬心佐祖傳辣醬`,
+        audience: `在地老饕、居民、周邊上班族｜早午日間`,
+        analysis: `傳承三代的在地老字號，不添加過多調味料而仰賴大骨與豬油香氣。其黑白切處理極為乾淨無腥味，在德惠街中段維繫數十年不墜的台式庶民味覺記憶。`
+      },
+      {
+        id: 4,
+        name: `德惠街無名豬血糕`,
+        address: `台北市中山區德惠街167巷2號旁（萊爾富旁）`,
+        tier: `budget`,
+        tierLabel: `校園與庶民小吃`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 25,
+        priceMax: 50,
+        priceText: `NT$25 – NT$50`,
+        highlights: `厚實大枝銅板蒸豬血糕、香濃花生粉搭配超厚鮮採香菜、肉粽`,
+        audience: `學生下課點心族、下班通勤族｜午後傍晚`,
+        analysis: `區域內歷史悠久的行動攤車代表，以極具衝擊力的厚實尺寸與大量香菜花生粉建立口碑，證明德惠街即使身處高單價商業帶旁，仍保有純粹的銅板街頭點心空間。`
+      },
+      {
+        id: 5,
+        name: `That Dessert 那個甜品`,
+        address: `台北市中山區德惠街4-1號`,
+        tier: `cafe`,
+        tierLabel: `咖啡與港台甜品`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 55,
+        priceMax: 80,
+        priceText: `NT$55 – NT$80`,
+        highlights: `絲綢滑嫩傳統糖水豆花（任選三種配料如蜜紅豆、軟花生、黑珍珠、芋圓）、無糖豆漿豆花、仙草凍；大量吉伊卡哇公仔陪伴且不限時`,
+        audience: `大同大學學生、輕食下午茶族｜11:30–20:30（週六休）`,
+        analysis: `距大同大學僅步行數分鐘，以極親民的 NT$55 起跳價格提供寬敞不限時座位與療癒公仔陳設，精準補位周邊缺乏大型商場下的「校園後花園」第三空間機能。`
+      },
+      {
+        id: 6,
+        name: `HOUSE CAFE`,
+        address: `台北市中山區德惠街4號1樓`,
+        tier: `cafe`,
+        tierLabel: `咖啡與港台甜品`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 120,
+        priceMax: 260,
+        priceText: `NT$120 – NT$260`,
+        highlights: `國王與女王早午餐大拼盤、青醬豬排義大利麵、南瓜千層麵、特調咖啡；結合寵物美容住宿，毛孩可落地免牽繩並提供火雞肉烘蛋與彩虹凍`,
+        audience: `大同/中山區寵物飼主、早午餐族｜07:00/08:00–21:00`,
+        analysis: `巧妙融合複合式餐飲與寵物美容寄宿服務，將「人寵共融」轉化為差異化商業模式，吸引鄰近住宅區與跨區飼主長時間停留消費。`
+      },
+      {
+        id: 7,
+        name: `Lobby Coffee 拉比咖啡`,
+        address: `台北市中山區德惠街166號1樓`,
+        tier: `cafe`,
+        tierLabel: `咖啡與港台甜品`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 150,
+        priceMax: 330,
+        priceText: `NT$150 – NT$330`,
+        highlights: `北歐簡約與復古美學裝潢（奶油白牆、深藍地毯、動畫造型家具）、綿密黑糖布丁、原味巴斯克乳酪蛋糕、髒髒咖啡、焙茶牛奶`,
+        audience: `遠端工作者、獨處自修學生｜日間至傍晚`,
+        analysis: `位於德惠街較安靜區段，以高識別度的空間美學與安靜氛圍，成為需要高度專注的遠端工作者與研究生偏好的私房咖啡據點。`
+      },
+      {
+        id: 8,
+        name: `双妹嘜養生甜品`,
+        address: `台北市中山區農安街2巷20-33號`,
+        tier: `cafe`,
+        tierLabel: `咖啡與港台甜品`,
+        kpiGroup: `heritage`,
+        track: `both`,
+        priceMin: 85,
+        priceMax: 190,
+        priceText: `NT$85 – NT$190`,
+        highlights: `1999 年香港老闆娘創立；溫控精準低糖港式燉奶、紫米燉奶雙拼黑芝麻糊、季節限定草莓燉奶、芒果黑糯米撈`,
+        audience: `跨區甜品愛好者、觀光客、上班族｜11:00–21:30`,
+        analysis: `創立逾二十五年、獲眾多藝人名模公開推薦的晴光商圈名店，將傳統港式燉奶以低糖養顏定位深耕農安街巷弄，展現極強的跨商圈集客能力。`
+      },
+      {
+        id: 9,
+        name: `晴光紅豆餅`,
+        address: `台北市中山區雙城街12巷16-1號`,
+        tier: `budget`,
+        tierLabel: `校園與庶民小吃`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 15,
+        priceMax: 20,
+        priceText: `NT$15 – NT$20`,
+        highlights: `皮薄餡多爆漿車輪餅：招牌紅豆（混花豆）、古早味爆漿奶油、鹹香蘿蔔絲`,
+        audience: `觀光客、學生散步族、在地家庭｜11:00–19:30`,
+        analysis: `全生態系單價最低的指標銅板甜點，依靠極致薄皮爆漿口感與單顆 15–20 元的高周轉率，成為雙城街巷弄人流的穩定入口。`
+      },
+      {
+        id: 10,
+        name: `脆皮鮮奶甜甜圈（晴光總店）`,
+        address: `台北市中山區雙城街17巷24號`,
+        tier: `budget`,
+        tierLabel: `校園與庶民小吃`,
+        kpiGroup: `campus`,
+        track: `day`,
+        priceMin: 25,
+        priceMax: 25,
+        priceText: `NT$25`,
+        highlights: `現炸外酥內Q鮮奶甜甜圈裹特製奶粉糖粉；每日特定時段限量包餡款（花生、芋頭、咖哩、起司等）`,
+        audience: `日韓與本地觀光客、排隊散步族｜11:00–19:00`,
+        analysis: `與晴光紅豆餅形成雙城街散步甜點雙核心，透過出爐時段限量包餡口味製造排隊稀缺感，吸引大量國內外旅客慕名而來。`
+      },
+      {
+        id: 11,
+        name: `隱食家 Inns+ 德惠店`,
+        address: `台北市中山區德惠街22號`,
+        tier: `fine`,
+        tierLabel: `私廚無菜單與名店`,
+        kpiGroup: `finedining`,
+        track: `night`,
+        priceMin: 1000,
+        priceMax: 1800,
+        priceText: `桌菜預約制（中高單價）`,
+        highlights: `米其林必比登推介台菜品牌延伸；濱江市場直送海鮮；蔥燒海參扣飯、紅燒澳洲和牛牛頰、醃椒圓鱈、翠玉脆皮雞、避風塘龍蝦干貝粥；B1 可容 15–18 人獨立大包廂`,
+        audience: `大型家庭聚會、商務政商宴客｜全預約制夜間/包廂`,
+        analysis: `米其林必比登品牌進駐德惠街轉型為高隱密性全預約制私廚，象徵傳統小吃商圈往精緻台菜私廚與品牌餐飲升級的關鍵里程碑。`
+      },
+      {
+        id: 12,
+        name: `二十番酒食料理`,
+        address: `台北市中山區德惠街20號1樓`,
+        tier: `fine`,
+        tierLabel: `私廚無菜單與名店`,
+        kpiGroup: `finedining`,
+        track: `night`,
+        priceMin: 1680,
+        priceMax: 1848,
+        priceText: `NT$1,680 + 10%`,
+        highlights: `十道式無菜單日式懷石割烹（盛合刺身、海膽鰻魚酥炸手捲、松葉蟹鮭魚卵茶碗蒸、軟殼龍蝦、松露龍膽石斑魚卷）；提供少見啤酒清酒無限暢飲加價與獨立包廂`,
+        audience: `政商名流、演藝圈賓客、深夜微醺商務｜夜間`,
+        analysis: `緊鄰隱食家旁形成德惠街前段高端聚落，受林森北路與條通夜生活延伸影響，以高 CP 值十道割烹搭配暢飲選項鎖定私密聚會需求。`
+      },
+      {
+        id: 13,
+        name: `魚貫鐵板燒`,
+        address: `台北市中山區林森北路622號1樓（德惠街口）`,
+        tier: `fine`,
+        tierLabel: `私廚無菜單與名店`,
+        kpiGroup: `finedining`,
+        track: `night`,
+        priceMin: 1800,
+        priceMax: 1980,
+        priceText: `NT$1,800 + 10%`,
+        highlights: `16 道海陸無菜單鐵板燒：日本 A5 和牛五吃（松露金箔煎餃、和牛卷、蒜味慕斯和牛排、牛筋燉煮、和牛炒飯）、活澳洲水姑娘龍蝦、南非活鮑魚、干貝佐魚子醬`,
+        audience: `慶生約會、企業宴客、高端饕客｜午晚預約制`,
+        analysis: `坐落德惠街與林森北路交會樞紐，單人不到兩千元即納入活龍蝦、活鮑魚與 A5 和牛五吃，代表台北無菜單鐵板燒極具張力的高 CP 值旗艦型態。`
+      },
+      {
+        id: 14,
+        name: `Allson Kitchen`,
+        address: `台北市中山區德惠街`,
+        tier: `fine`,
+        tierLabel: `私廚無菜單與名店`,
+        kpiGroup: `finedining`,
+        track: `night`,
+        priceMin: 1500,
+        priceMax: 2000,
+        priceText: `NT$1,500 – NT$2,000`,
+        highlights: `正統法式鄉村料理與精細內臟料理：牛臉皮、小牛胸腺、牛腸豬腳燉黃豆、西式牛睪丸、羊肚菌燉牛鞭`,
+        audience: `資深老饕、歐陸法菜愛好者｜夜間為主`,
+        analysis: `在台極為罕見的專精法式傳統內臟料理餐廳，證明德惠街高端市場並非單一迎合大眾口味，而是能支撐高度專業化與分眾化（Niche）的異國餐飲美學。`
+      },
+      {
+        id: 15,
+        name: `什玖日式鍋物`,
+        address: `台北市中山區德惠街`,
+        tier: `value`,
+        tierLabel: `高CP飽足與鍋物`,
+        kpiGroup: `curry`,
+        track: `both`,
+        priceMin: 299,
+        priceMax: 399,
+        priceText: `NT$299 – NT$399`,
+        highlights: `親民平價火鍋放題（吃到飽）：現點現切肉品、二十餘種蔬菜火鍋料自助吧、咖哩雞肉飯與霜淇淋無限享用`,
+        audience: `大同大學社團聚餐、平價放題客群｜午晚皆宜`,
+        analysis: `成功將火鍋吃到飽門檻壓低至四百元以下，以自助吧蔬菜與副食飽足感精準填補學生社團與系隊慶功的中價位團體聚餐缺口。`
+      },
+      {
+        id: 16,
+        name: `欣葉台菜創始店`,
+        address: `台北市中山區雙城街34之1號（大同大學門口旁）`,
+        tier: `fine`,
+        tierLabel: `私廚無菜單與名店`,
+        kpiGroup: `heritage`,
+        track: `both`,
+        priceMin: 600,
+        priceMax: 1200,
+        priceText: `NT$600 – NT$1,200`,
+        highlights: `1977 年創立，知名欣葉餐飲集團起點；逾四十年歷史的經典精緻手路台菜`,
+        audience: `家族聚餐、外賓接待、經典台菜客群｜午晚正餐`,
+        analysis: `緊鄰大同大學大門口却定位為國家級經典台菜發源地，深刻體現中山北路與雙城街一帶在台北都市發展史上接待外賓與商務聚會的歷史縱深。`
+      },
+      {
+        id: 17,
+        name: `黃記魯肉飯`,
+        address: `台北市中山區中山北路二段183巷28號`,
+        tier: `budget`,
+        tierLabel: `校園與庶民小吃`,
+        kpiGroup: `heritage`,
+        track: `both`,
+        priceMin: 50,
+        priceMax: 150,
+        priceText: `NT$50 – NT$150`,
+        highlights: `1975 年創立；米其林必比登推介暨亞洲 50 最佳餐廳「亞洲之粹」雙榜名店；濃郁膠質滷肉飯、蹄膀肉、滷白菜、赤肉羹`,
+        audience: `國際觀光客、在地老饕、庶民日常｜全天尖峰排隊`,
+        analysis: `跨越半世紀並同時榮獲米其林必比登與亞洲之粹雙重國際肯定的台北前三強滷肉飯，以極平實的庶民價格承載國際級餐飲聲譽，是區域的無形資產標竿。`
+      }
+    ];
+
+    // Deep-dive KPI analysis data for the interactive modal
+    const kpiDetails = {
+      campus: {
+        order: 0,
+        key: `campus`,
+        pill: `KPI 01 · 校園與銅板經濟帶`,
+        metric: `NT$50 – NT$100（街頭點心低至 NT$15）`,
+        title: `校園平價經濟與高敏感度庶民基底`,
+        filterTier: `budget`,
+        spatial: `大同大學（中山北路三段40號）位處中山與大同區交界，校內學生活動中心 1F 與 B1 構成最內層的封閉式平價供給核心；走出校門後，德惠街 167 巷（無名豬血糕）、雙城街 12 巷與 17 巷（晴光紅豆餅、脆皮鮮奶甜甜圈）以及德惠街 4 號門戶（That Dessert、HOUSE CAFE）則構成外溢的步行經濟半徑。`,
+        dualTrack: `校園經濟主要集中於日間（07:00–17:00）的早餐、午餐與課後空堂時段。學校 1F 萊爾富提供學生證專屬 75 折優惠，B1 早餐店與蓋飯攤位以穩定品質及積點優惠綁定日常消費；午後下課時段則由無名豬血糕攤車與雙城街現炸甜甜圈承接「散步點心」需求。`,
+        segmentation: `核心客群為高度價格敏感的大同大學師生、路過通勤族與晴光市場採買居民。此族群追求「百元內解決一餐」或「銅板價即時滿足」的高確定性；同時透過 That Dessert 不限時空間（NT$55–80 豆花）滿足缺乏大型商場環境下的課後自習與社交需求。`,
+        mechanism: `低單價並非劣質競爭，而是透過「校內補貼/折扣（75 折與百元學餐）」與「巷弄極致單品周轉（僅賣紅豆/奶油/蘿蔔絲三味或單一鮮奶甜甜圈）」降低備料複雜度，使該價位帶在台北蛋黃區邊緣依然維持強大生命力。`,
+        stores: [
+          { name: `大同大學學餐 (B1/1F)`, meta: `NT$50–100 · 蓋飯、滷味、萊爾富學生證 75 折` },
+          { name: `德惠街無名豬血糕`, meta: `NT$25–50 · 德惠街167巷旁 · 超厚香菜與花生粉` },
+          { name: `晴光紅豆餅 / 脆皮甜甜圈`, meta: `NT$15–25 · 雙城街12/17巷 · 高周轉排隊散步甜點` },
+          { name: `That Dessert 那個甜品`, meta: `NT$55–80 · 德惠街4-1號 · 不限時滑嫩豆花與公仔` }
+        ]
+      },
+      curry: {
+        order: 1,
+        key: `curry`,
+        pill: `KPI 02 · 十巷咖哩規模經濟模式`,
+        metric: `NT$125 – NT$195（內用免費續飯加醬）`,
+        title: `高 CP 值飽足主食與通膨應變韌性`,
+        filterTier: `value`,
+        spatial: `十巷咖哩位於雙城街 10 巷 25-1 號，緊鄰德惠街核心軸線與晴光公園，正處於連接大同大學與晴光商圈的必經巷弄節點上；同屬於團體飽足型態的「什玖日式鍋物」亦設點於德惠街上，共同承接學生從校內外溢出的正餐需求。`,
+        dualTrack: `十巷咖哩橫跨午餐與晚餐雙尖峰（午間吸引大量周邊商業大樓上班族與下課學生，晚間則填補留校實驗室學生與小資外食族需求）；什玖日式鍋物則在晚間與週末承接大學系隊、社團聚會的高容量團體客群。`,
+        segmentation: `主要服務食量大、重視飽足感與營養均衡的大同大學學生及周邊上班族。十巷咖哩每份主餐均附現煎半熟荷包蛋、生菜與當季新鮮水果，讓高熱量炸物（逾 1 公分厚切炸豬排、巨無霸唐揚雞、雙拼）兼顧視覺豐富度與健康心理補償。`,
+        mechanism: `由具備理工與管理背景的主理人創立，將香料調配、蔬果高湯熬煮與炸物流程高度標準化。面對通膨與食材漲價，透過「極高翻桌率 + 標準化備料」消化「免費無限續加白飯與咖哩醬」的邊際成本，將極致 CP 值轉化為極高的顧客黏著度。`,
+        stores: [
+          { name: `十巷咖哩（雙城街10巷）`, meta: `NT$125–195 · 厚炸豬排 / 巨無霸唐揚雞 / 雙拼免費續飯加醬` },
+          { name: `什玖日式鍋物（德惠街）`, meta: `NT$299–399 · 現切肉品＋20餘種蔬菜自助吧與咖哩飯放題` }
+        ]
+      },
+      finedining: {
+        order: 2,
+        key: `finedining`,
+        pill: `KPI 03 · 德惠街高端精饌聚落`,
+        metric: `NT$1,680+10% – NT$1,800+10%（法菜達 NT$2,000）`,
+        title: `無菜單割烹、A5 和牛鐵板燒與私廚包廂生態`,
+        filterTier: `fine`,
+        spatial: `看似平價的德惠街前段（20 號、22 號）與東端林森北路交界（林森北路 622 號）實則隱身台北極具競爭力的高端宴飲走廊。這與中山區長期作為大使館、外籍高管棲息地、商務聚會與條通夜生活北延的都市歷史結構密不可分。`,
+        dualTrack: `此區塊是「晝夜雙軌機制」最鮮明的體現：日間街道由外帶午餐與咖啡族主導；夜幕低垂後，隱食家 B1 獨立大包廂（可容 15–18 人）、二十番酒食料理與魚貫鐵板燒的板前座位隨即成為高單價商務交際與私密微醺場域，與日間學生動線完全錯開。`,
+        segmentation: `鎖定政商名流、演藝圈賓客、跨國商務宴客、企業慶生聚會與深度美食老饕。二十番更提供全台少見的啤酒與清酒無限暢飲加價服務；Allson Kitchen 則以極罕見的小牛胸腺、牛腸豬腳與羊肚菌燉牛鞭吸引高度專業化的法式內臟料理愛好者。`,
+        mechanism: `德惠街並非全盤仕紳化，而是透過「預約制與包廂化」將高單價消費內斂於街屋與地下室空間中。例如隱食家主廚每日親赴鄰近濱江市場採買頂級烏參、花膠與活海鮮，憑藉地利供應鏈打造出兼具隱密性與高性價比的精緻私廚體驗。`,
+        stores: [
+          { name: `魚貫鐵板燒`, meta: `NT$1,800+10% · 16道海陸無菜單、A5和牛五吃、活龍蝦鮑魚` },
+          { name: `二十番酒食料理`, meta: `NT$1,680+10% · 10道日式割烹、海膽鰻魚手捲、酒類暢飲` },
+          { name: `隱食家 Inns+ 德惠店`, meta: `預約制桌菜 · 蔥燒海參扣飯、和牛牛頰、15–18人獨立大包廂` },
+          { name: `Allson Kitchen`, meta: `NT$1,500–2,000 · 法式鄉村罕見內臟料理（小牛胸腺、牛鞭）` }
+        ]
+      },
+      heritage: {
+        order: 3,
+        key: `heritage`,
+        pill: `KPI 04 · 跨世代老字號與米其林雙榜`,
+        metric: `1975 年創立 · 必比登與亞洲之粹雙重肯定`,
+        title: `跨半世紀品牌護城河與商圈升級效應`,
+        filterTier: `all`,
+        spatial: `老字號指標均衡分布於區域四周邊界與核心巷弄：南側中山北路二段 183 巷有 1975 年創立的「黃記魯肉飯」；北側大同大學大門口旁雙城街有 1977 年的「欣葉台菜創始店」；德惠街中段有傳承三代「德惠米粉湯」；農安街 2 巷則有 1999 年「双妹嘜」，而米其林必比登品牌「隱食家」更跨入德惠街 22 號設點。`,
+        dualTrack: `老字號具備跨時段的「全天候品牌拉力」：德惠米粉湯穩守早午在地生活節奏；黃記魯肉飯從白天營業至晚間，尖峰時段吸引長龍；欣葉創始店承接午晚家庭與外賓宴席，使區域客流不會因學校寒暑假或辦公假日而出現劇烈斷層。`,
+        segmentation: `跨越單一消費階層，同時凝聚在地老居民、跨區慕名老饕、國際觀光客（特別是日韓與港澳旅客）以及家庭外賓客群。黃記魯肉飯以 NT$50–150 的庶民價格榮獲米其林必比登與「亞洲 50 最佳餐廳－亞洲之粹」雙榜，消除平價小吃與國際美食評鑑的鴻溝。`,
+        mechanism: `密集的餐飲生態系形成強大的「商業集聚效應」，大幅降低單店獲客與行銷成本，進而吸引如隱食家這類米其林必比登認證品牌進駐德惠街，帶動整個商圈從傳統夜市小吃向精緻台菜私廚與品牌餐飲雙向升級。`,
+        stores: [
+          { name: `黃記魯肉飯（1975）`, meta: `NT$50–150 · 米其林必比登＋亞洲之粹雙榜 · 膠質滷肉飯` },
+          { name: `欣葉台菜創始店（1977）`, meta: `NT$600–1,200 · 欣葉集團起點 · 經典手路台菜與外賓接待` },
+          { name: `德惠米粉湯（傳承三代）`, meta: `NT$40–120 · 大骨油豆腐高湯、細米粉、祖傳辣醬黑白切` },
+          { name: `双妹嘜養生甜品（1999）`, meta: `NT$85–190 · 香港老闆娘創立 · 正宗低糖紫米/草莓燉奶` }
+        ]
+      }
+    };
+
+    const kpiOrder = [`campus`, `curry`, `finedining`, `heritage`];
+    let activeKpiKey = `campus`;
+    let currentModalMode = `kpi`;
+    let currentTierFilter = `all`;
+    let currentTrackMode = `all`;
+    let chartScaleLog = false;
+    let priceChartInstance = null;
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function tierColorToken(tier) {
+      if (tier === `budget`) return getCssVar(`--data-1`);
+      if (tier === `value`) return getCssVar(`--data-2`);
+      if (tier === `cafe`) return getCssVar(`--data-3`);
+      return getCssVar(`--data-4`);
+    }
+
+    // Initialize Chart.js price spectrum chart
+    function renderPriceChart() {
+      const canvas = document.getElementById(`priceChart`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const sorted = [...establishments].sort((a, b) => a.priceMax - b.priceMax);
+      const labels = sorted.map(d => d.name);
+      const dataValues = sorted.map(d => d.priceMax);
+      const bgColors = sorted.map(d => tierColorToken(d.tier));
+      const textInk = getCssVar(`--on-surface`);
+      const textMuted = getCssVar(`--on-surface-variant`);
+      const gridColor = getCssVar(`--outline-variant`);
+
+      if (priceChartInstance) {
+        priceChartInstance.destroy();
+      }
+
+      priceChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `平均消費上限 (NT$)`,
+            data: dataValues,
+            backgroundColor: bgColors,
+            borderRadius: 3,
+            barPercentage: 0.72
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: function (event, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const store = sorted[idx];
+              if (store) openStoreModalById(store.id);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const store = sorted[context.dataIndex];
+                  if (!store) return ``;
+                  return `${store.priceText} · ${store.tierLabel}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: chartScaleLog ? `logarithmic` : `linear`,
+              min: chartScaleLog ? 10 : 0,
+              grid: { color: gridColor },
+              ticks: {
+                color: textMuted,
+                callback: function (value) {
+                  return `NT$` + value;
+                }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: textInk,
+                font: { size: 11, weight: `600` }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function toggleChartScale() {
+      chartScaleLog = !chartScaleLog;
+      const btn = document.getElementById(`scale-toggle-btn`);
+      if (btn) {
+        btn.textContent = chartScaleLog ? `切換為線性尺度` : `切換為對數尺度`;
+      }
+      renderPriceChart();
+    }
+
+    // Spatial Corridor Day/Night Dual-Track Switcher
+    function setTrackMode(mode) {
+      currentTrackMode = mode;
+      const btnIds = { all: `track-all`, day: `track-day`, night: `track-night` };
+      Object.keys(btnIds).forEach(k => {
+        const el = document.getElementById(btnIds[k]);
+        if (el) el.classList.toggle(`is-active`, k === mode);
+      });
+
+      const nodes = document.querySelectorAll(`.map-node`);
+      nodes.forEach(node => {
+        const nodeTrack = node.getAttribute(`data-track`);
+        const isActive = mode === `all` || nodeTrack === `both` || nodeTrack === mode;
+        node.classList.toggle(`is-dimmed`, !isActive);
+      });
+
+      const telMode = document.getElementById(`tel-mode`);
+      const telCohort = document.getElementById(`tel-cohort`);
+      const telPrice = document.getElementById(`tel-price`);
+
+      if (mode === `all`) {
+        if (telMode) telMode.textContent = `全日雙軌並存 (17 家)`;
+        if (telCohort) telCohort.textContent = `師生・上班族・夜貓賓客`;
+        if (telPrice) telPrice.textContent = `NT$15 – NT$2,000`;
+      } else if (mode === `day`) {
+        if (telMode) telMode.textContent = `日間平價與棲息軌道 (13 家活躍)`;
+        if (telCohort) telCohort.textContent = `大同師生・上班族・觀光散步`;
+        if (telPrice) telPrice.textContent = `NT$15 – NT$330 (含平價午間)`;
+      } else {
+        if (telMode) telMode.textContent = `夜間私廚與微醺軌道 (8 家主力)`;
+        if (telCohort) telCohort.textContent = `條通商務・老饕・夜間聚會`;
+        if (telPrice) telPrice.textContent = `NT$125 – NT$2,000`;
+      }
+    }
+
+    // KPI Modal & Store Detail Modal
+    function openKpiModal(key) {
+      const detail = kpiDetails[key];
+      if (!detail) return;
+      activeKpiKey = key;
+      currentModalMode = `kpi`;
+
+      // Highlight selected KPI card & update inline reminder strip
+      kpiOrder.forEach(k => {
+        const card = document.getElementById(`kpi-card-${k}`);
+        if (card) card.classList.toggle(`is-selected`, k === key);
+      });
+      const inlineLabel = document.getElementById(`inline-kpi-label`);
+      const inlineSummary = document.getElementById(`inline-kpi-summary`);
+      const inlineBtn = document.getElementById(`inline-open-btn`);
+      if (inlineLabel) inlineLabel.textContent = `${detail.pill} · 當前檢視指標`;
+      if (inlineSummary) inlineSummary.textContent = `${detail.title}（${detail.metric}）— 點擊右側按鈕可隨時重開研析視窗。`;
+      if (inlineBtn) inlineBtn.innerHTML = `<i data-lucide="maximize-2" aria-hidden="true" width="15" height="15"></i> 重開「${detail.title.slice(0, 8)}…」研析`;
+
+      const pill = document.getElementById(`modal-pill`);
+      const metric = document.getElementById(`modal-metric`);
+      const title = document.getElementById(`modal-title`);
+      const body = document.getElementById(`modal-body-content`);
+      const navGroup = document.getElementById(`modal-nav-group`);
+      const filterBtn = document.getElementById(`modal-filter-btn`);
+
+      if (pill) pill.textContent = detail.pill;
+      if (metric) metric.textContent = detail.metric;
+      if (title) title.textContent = detail.title;
+      if (navGroup) navGroup.style.display = `flex`;
+      if (filterBtn) {
+        filterBtn.style.display = `inline-flex`;
+        filterBtn.textContent = detail.filterTier === `all` ? `查看全區 17 家名錄` : `於名錄中篩選此類店家`;
+      }
+
+      if (body) {
+        const storesHtml = detail.stores.map(s => `
+          <div class="modal-store-chip">
+            <strong>${s.name}</strong>
+            <span>${s.meta}</span>
+          </div>
+        `).join(``);
+
+        body.innerHTML = `
+          <div class="modal-analysis-grid">
+            <div class="modal-block">
+              <h3 class="modal-block-title"><i data-lucide="map-pin" aria-hidden="true" width="16" height="16"></i> 空間地景與街廓位置</h3>
+              <p>${detail.spatial}</p>
+            </div>
+            <div class="modal-block">
+              <h3 class="modal-block-title"><i data-lucide="clock" aria-hidden="true" width="16" height="16"></i> 晝夜雙軌與時空機制</h3>
+              <p>${detail.dualTrack}</p>
+            </div>
+            <div class="modal-block">
+              <h3 class="modal-block-title"><i data-lucide="users" aria-hidden="true" width="16" height="16"></i> 客群分流與消費結構</h3>
+              <p>${detail.segmentation}</p>
+            </div>
+            <div class="modal-block">
+              <h3 class="modal-block-title"><i data-lucide="trending-up" aria-hidden="true" width="16" height="16"></i> 商業營運與生態意義</h3>
+              <p>${detail.mechanism}</p>
+            </div>
+          </div>
+          <div class="modal-stores-strip">
+            <div class="aside-title"><i data-lucide="store" aria-hidden="true" width="15" height="15"></i> 代表性核心節點</div>
+            <div class="modal-store-cards">${storesHtml}</div>
+          </div>
+        `;
+      }
+
+      showModal();
+    }
+
+    function openStoreModalById(id) {
+      const store = establishments.find(e => e.id === id);
+      if (!store) return;
+      currentModalMode = `store`;
+
+      const pill = document.getElementById(`modal-pill`);
+      const metric = document.getElementById(`modal-metric`);
+      const title = document.getElementById(`modal-title`);
+      const body = document.getElementById(`modal-body-content`);
+      const navGroup = document.getElementById(`modal-nav-group`);
+      const filterBtn = document.getElementById(`modal-filter-btn`);
+
+      if (pill) pill.textContent = store.tierLabel;
+      if (metric) metric.textContent = store.priceText;
+      if (title) title.textContent = store.name;
+      if (navGroup) navGroup.style.display = `none`;
+      if (filterBtn) {
+        filterBtn.style.display = `inline-flex`;
+        filterBtn.textContent = `檢視所屬 KPI 深度分析`;
+        activeKpiKey = store.kpiGroup;
+      }
+
+      if (body) {
+        body.innerHTML = `
+          <div class="modal-analysis-grid">
+            <div class="modal-block">
+              <h3 class="modal-block-title"><i data-lucide="map-pin" aria-hidden="true" width="16" height="16"></i> 營業地址與地理節點</h3>
+              <p>${store.address}</p>
+            </div>
+            <div class="modal-block">
+              <h3 class="modal-block-title"><i data-lucide="users" aria-hidden="true" width="16" height="16"></i> 主要客群與營業時段</h3>
+              <p>${store.audience}</p>
+            </div>
+            <div class="modal-block" style="grid-column: 1 / -1;">
+              <h3 class="modal-block-title"><i data-lucide="utensils" aria-hidden="true" width="16" height="16"></i> 招牌餐點與營運特色</h3>
+              <p>${store.highlights}</p>
+            </div>
+            <div class="modal-block" style="grid-column: 1 / -1;">
+              <h3 class="modal-block-title"><i data-lucide="layers" aria-hidden="true" width="16" height="16"></i> 飲食生態學研析定位</h3>
+              <p>${store.analysis}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      showModal();
+    }
+
+    function stepKpiModal(delta) {
+      const idx = kpiOrder.indexOf(activeKpiKey);
+      const nextIdx = (idx + delta + kpiOrder.length) % kpiOrder.length;
+      openKpiModal(kpiOrder[nextIdx]);
+    }
+
+    function jumpToDirectoryFromModal() {
+      if (currentModalMode === `store`) {
+        openKpiModal(activeKpiKey);
+        return;
+      }
+      const detail = kpiDetails[activeKpiKey];
+      closeModal();
+      if (detail) {
+        setTierFilter(detail.filterTier);
+      }
+      const sec = document.getElementById(`directory-section`);
+      if (sec) sec.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function showModal() {
+      const modal = document.getElementById(`detail-modal`);
+      if (modal) {
+        modal.classList.add(`is-open`);
+        if (window.lucide && typeof window.lucide.createIcons === `function`) {
+          window.lucide.createIcons();
+        }
+        const closeBtn = modal.querySelector(`.modal-close`);
+        if (closeBtn) closeBtn.focus();
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById(`detail-modal`);
+      if (modal) modal.classList.remove(`is-open`);
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === `detail-modal`) {
+        closeModal();
+      }
+    }
+
+    document.addEventListener(`keydown`, function (e) {
+      if (e.key === `Escape`) closeModal();
+    });
+
+    // Directory filtering & sorting
+    function setTierFilter(tier) {
+      currentTierFilter = tier;
+      const pills = document.querySelectorAll(`.filter-pill`);
+      pills.forEach(p => {
+        p.classList.toggle(`is-active`, p.getAttribute(`data-tier`) === tier);
+      });
+      applyDirectoryFilters();
+    }
+
+    function resetDirectoryFilters() {
+      const searchEl = document.getElementById(`dir-search`);
+      const sortEl = document.getElementById(`dir-sort`);
+      if (searchEl) searchEl.value = ``;
+      if (sortEl) sortEl.value = `default`;
+      setTierFilter(`all`);
+    }
+
+    function tierBadgeClass(tier) {
+      if (tier === `budget`) return `badge-tier-budget`;
+      if (tier === `value`) return `badge-tier-value`;
+      if (tier === `cafe`) return `badge-tier-cafe`;
+      return `badge-tier-fine`;
+    }
+
+    function applyDirectoryFilters() {
+      const searchEl = document.getElementById(`dir-search`);
+      const sortEl = document.getElementById(`dir-sort`);
+      const tbody = document.getElementById(`directory-tbody`);
+      const emptyBox = document.getElementById(`directory-empty`);
+      if (!tbody) return;
+
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const sortVal = sortEl ? sortEl.value : `default`;
+
+      let list = establishments.filter(item => {
+        const matchTier = currentTierFilter === `all` || item.tier === currentTierFilter;
+        const haystack = `${item.name} ${item.address} ${item.highlights} ${item.audience}`.toLowerCase();
+        const matchQuery = !query || haystack.includes(query);
+        return matchTier && matchQuery;
+      });
+
+      if (sortVal === `price-asc`) {
+        list.sort((a, b) => a.priceMin - b.priceMin);
+      } else if (sortVal === `price-desc`) {
+        list.sort((a, b) => b.priceMax - a.priceMax);
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = ``;
+        if (emptyBox) emptyBox.hidden = false;
+        return;
+      }
+
+      if (emptyBox) emptyBox.hidden = true;
+      tbody.innerHTML = list.map(item => `
+        <tr onclick="openStoreModalById(${item.id})" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStoreModalById(${item.id});}">
+          <td>
+            <div class="td-name">${item.name}</div>
+            <div class="td-address">${item.address}</div>
+          </td>
+          <td><span class="badge-tier ${tierBadgeClass(item.tier)}">${item.tierLabel}</span></td>
+          <td class="td-price">${item.priceText}</td>
+          <td>${item.highlights}</td>
+          <td>${item.audience}</td>
+        </tr>
+      `).join(``);
+    }
+
+    // Initialize on load
+    document.addEventListener(`DOMContentLoaded`, function () {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      renderPriceChart();
+      applyDirectoryFilters();
+    });
+  </script>
+</body>
+</html>
