@@ -25,7 +25,7 @@
 
 本作品集以**手機優先（Mobile-First）**架構打造，提供即時分類篩選、關鍵字搜尋與獨立專案預覽。
 
-### 🌟 核心個人專題 · 旗艦作品 (Flagship Project)
+### 🌟 核心個人旗艦作品 (Flagship Projects)
 * **[AI SmartEat 個人飲食決策管理 Web App](https://smart-eating-drab.vercel.app)**
   * **簡介**：專為追求健康與體態目標者打造的 AI 飲食決策系統。結合多模態視覺辨識與地理定位演算法，拍照秒解熱量營養素並追蹤長週期趨勢；更可解析菜單或地圖定位探索周邊店家，智慧推薦最佳餐點組合。
   * **核心功能**：
@@ -33,6 +33,14 @@
     2. 📋 上傳餐廳菜單或 Google Map 位置，量身推薦符合目標的餐點。
     3. 📍 新地點即時定位搜尋，自動篩選兼顧飲食目標的周邊餐廳與餐點。
   * **使用技術**：Multimodal AI Vision API, Google Maps & Places API, Geolocation API, Vercel Deployment, Fetch / RESTful API。
+
+* **[咖啡廳AI營運管理系統](https://cafe-twin-green.vercel.app/)**
+  * **簡介**：專為咖啡廳連鎖與創業經營打造的 AI 營運預測與管理系統，涵蓋開店選址與門市全流程營運。
+  * **核心功能**：
+    1. 📍 開店位置人流推估與空間設計規劃。
+    2. 🧾 人力自動排班、POS 即時營收數據、營運成本與菜單備料管理。
+    3. 📊 跨分店績效比較與 AI 營運洞察預測。
+  * **使用技術**：*（待補充）*
 
 ---
 

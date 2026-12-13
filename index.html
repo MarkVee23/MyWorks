@@ -191,7 +191,7 @@
         作品目錄
       </h2>
       <p class="text-xs sm:text-sm text-slate-400 mt-1">
-        精選 17 項專案與互動作品，點選分類或搜尋關鍵字即時瀏覽。
+        精選 18 項專案與互動作品，點選分類或搜尋關鍵字即時瀏覽。
       </p>
     </div>
 
@@ -214,6 +214,9 @@
         <button onclick="filterCategory('all')" data-cat="all" class="pill-btn pill-active whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
           全部 (<span id="count-all">0</span>)
         </button>
+        <button onclick="filterCategory('flagship')" data-cat="flagship" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
+          👑 旗艦作品 (<span id="count-flagship">0</span>)
+        </button>
         <button onclick="filterCategory('web')" data-cat="web" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
           🌐 網頁專案 (<span id="count-web">0</span>)
         </button>
@@ -233,7 +236,7 @@
     <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       
       <!-- Flagship Project Card: AI SmartEat 個人飲食決策管理 Web App -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-emerald-500/40 shadow-xl shadow-emerald-500/10 md:col-span-2 lg:col-span-3 relative" data-category="web" data-tags="AI SmartEat 個人飲食決策管理 飲食 決策 營養 熱量 蛋白質 碳水 菜單 Google Maps 定位 Vercel 旗艦 專題">
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-emerald-500/40 shadow-xl shadow-emerald-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="AI SmartEat 個人飲食決策管理 飲食 決策 營養 熱量 蛋白質 碳水 菜單 Google Maps 定位 Vercel 旗艦 專題">
         <!-- Featured Glow -->
         <div class="absolute -right-20 -top-20 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -242,7 +245,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 backdrop-blur-sm flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-crown text-amber-300"></i> 核心個人專題 · 旗艦作品
+                <i class="fa-solid fa-crown text-amber-300"></i> 核心個人旗艦作品
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
                 <i class="fa-solid fa-globe mr-1"></i>Web App
@@ -342,6 +345,113 @@
             <a href="%E5%9C%96/AI%20SmartEat%20%E4%BD%BF%E7%94%A8%E6%B5%81%E7%A8%8B%E8%B3%87%E8%A8%8A%E5%9C%96.png" target="_blank" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition-all">
               <i class="fa-solid fa-diagram-project text-xs text-sky-400"></i>
               <span>檢視產品流程圖</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Flagship Project Card 2: 咖啡廳AI營運管理系統 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-amber-500/40 shadow-xl shadow-amber-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="咖啡廳 AI 營運管理系統 營運預測 人流推估 空間設計 自動排班 POS 即時營收 營運成本 菜單備料 分店比較 AI營運洞察 Vercel 旗艦">
+        <!-- Featured Glow -->
+        <div class="absolute -right-20 -top-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="min-h-36 bg-gradient-to-r from-amber-950 via-slate-900 to-orange-900 p-5 sm:p-6 relative flex flex-col justify-between border-b border-amber-500/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/25 text-amber-300 border border-amber-400/40 backdrop-blur-sm flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-crown text-amber-300"></i> 核心個人旗艦作品
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                <i class="fa-solid fa-globe mr-1"></i>Web App
+              </span>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-300 bg-amber-950/80 border border-amber-600/40 px-2.5 py-1 rounded-lg backdrop-blur-sm">
+              <i class="fa-solid fa-bolt mr-1"></i>Production Live
+            </span>
+          </div>
+
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-xl shadow-lg shadow-amber-500/30 flex-shrink-0">
+              <i class="fa-solid fa-mug-saucer"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-white text-lg sm:text-xl tracking-tight leading-snug">
+                咖啡廳AI營運管理系統
+              </h3>
+              <p class="text-xs sm:text-sm text-amber-300/90 font-medium mt-0.5">
+                開店選址人流推估 · 空間設計 · 智慧排班與多店營運 AI 預測
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
+          <!-- 100-word Description -->
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              專為咖啡廳連鎖與創業經營打造的 AI 營運預測與管理系統。涵蓋開店選址人流推估與空間設計規劃，並整合人力自動排班、POS 即時營收數據、營運成本控管、菜單備料管理及多店績效比較，提供全面性的 AI 營運洞察與決策支援。
+            </p>
+
+            <!-- 3 Main Features Highlights -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
+                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-map-location-dot text-amber-400"></i> 1. 開店位置與空間設計
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                  協助門市開店位置人流推估評估，並整合店內空間動線與配置設計規劃。
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
+                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-cash-register text-orange-400"></i> 2. 門市全流程營運管理
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                  涵蓋人力自動排班、POS 即時營收數據、營運成本分析與精準菜單備料控管。
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
+                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-chart-line text-rose-400"></i> 3. 分店比較與 AI 洞察預測
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                  跨分店營運指標對標比較，並運用 AI 營運洞察與趨勢預測輔助經營決策。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-700/60">
+            <!-- APIs Used (Pending user input) -->
+            <div id="cafe-twin-tech-section">
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded bg-slate-800/70 text-[10px] text-slate-400 border border-dashed border-slate-600">技術細節待補充</span>
+              </div>
+            </div>
+
+            <!-- Application Scenario -->
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                連鎖咖啡品牌多店督導與業績比較、新門市開店選址與空間規劃、日常排班備料與損益管理。
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <a href="https://cafe-twin-green.vercel.app/" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-600/30 transition-all active:scale-[0.98]">
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              <span>打開作品 (Live Demo)</span>
             </a>
           </div>
         </div>
@@ -1344,14 +1454,17 @@
 
     function updateCounts() {
       const cards = document.querySelectorAll('.project-card');
-      const counts = { all: cards.length, web: 0, games: 0, tools: 0, diagrams: 0 };
+      const counts = { all: cards.length, flagship: 0, web: 0, games: 0, tools: 0, diagrams: 0 };
 
       cards.forEach(card => {
-        const cat = card.getAttribute('data-category');
-        if (counts[cat] !== undefined) counts[cat]++;
+        const cats = (card.getAttribute('data-category') || '').split(/\s+/);
+        cats.forEach(cat => {
+          if (counts[cat] !== undefined) counts[cat]++;
+        });
       });
 
       document.getElementById('count-all').innerText = counts.all;
+      document.getElementById('count-flagship').innerText = counts.flagship;
       document.getElementById('count-web').innerText = counts.web;
       document.getElementById('count-games').innerText = counts.games;
       document.getElementById('count-tools').innerText = counts.tools;
@@ -1383,10 +1496,10 @@
       let visibleCount = 0;
 
       cards.forEach(card => {
-        const cat = card.getAttribute('data-category');
+        const cats = (card.getAttribute('data-category') || '').split(/\s+/);
         const textContent = (card.innerText + ' ' + (card.getAttribute('data-tags') || '')).toLowerCase();
 
-        const matchesCat = (currentCategory === 'all' || cat === currentCategory);
+        const matchesCat = (currentCategory === 'all' || cats.includes(currentCategory));
         const matchesQuery = !query || textContent.includes(query);
 
         if (matchesCat && matchesQuery) {
