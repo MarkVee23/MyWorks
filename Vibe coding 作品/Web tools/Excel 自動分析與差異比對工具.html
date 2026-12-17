@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel 離線自動分析與差異比對工具</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx.full.min.js) CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* 自訂捲軸，提升大量資料瀏覽體驗 */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .drop-active {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+    }
+    /* 固定表頭 */
+    .sticky-header th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 離線套件缺失警告 -->
+  <div id="libWarning" class="hidden bg-amber-50 border-b border-amber-300 text-amber-900 px-4 py-3 text-sm text-center">
+    ⚠️ 偵測到無法載入 SheetJS（<code>xlsx.full.min.js</code>）或 Tailwind CSS。若您處於完全斷網環境，請先下載 <code>xlsx.full.min.js</code> 並與此 HTML 放置於同目錄後修改 <code>&lt;script src&gt;</code> 路徑。
+  </div>
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Excel 離線自動分析工具</h1>
+          <p class="text-xs text-slate-300">零後端依賴・智慧資料比對與健檢平台</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          本機離線處理・資料不外傳
+        </span>
+        <button id="btnLoadDemo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 transition cursor-pointer">
+          載入測試範例
+        </button>
+      </div>
+    </div>
+
+    <!-- 分析模式切換列 -->
+    <div class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto custom-scrollbar gap-1 pt-2">
+        <button data-tab="compare" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg border-b-2 transition whitespace-nowrap flex items-center gap-2 bg-slate-50 text-blue-700 border-blue-600">
+          <span>⚖️</span> 兩份 Excel 差異比對
+        </button>
+        <button data-tab="profile" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition whitespace-nowrap flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/50 border-transparent">
+          <span>🩺</span> 欄位統計與缺漏值健檢
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">基礎版</span>
+        </button>
+        <button data-tab="merge" class="tab-btn px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition whitespace-nowrap flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/50 border-transparent">
+          <span>🧩</span> 多檔合併／去重整理
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">基礎版</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域訊息提示區（取代 alert） -->
+  <div id="toastContainer" class="fixed top-24 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: 兩份 Excel 差異比對 ==================== -->
+    <section id="panel-compare" class="tab-panel space-y-6">
+
+      <!-- 流程步驟指示條 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <ol class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <li class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+            <span class="font-medium text-slate-800">上傳基準檔 A 與目標檔 B</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">2</span>
+            <span class="font-medium text-slate-600">設定主鍵與比對欄位</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">3</span>
+            <span class="font-medium text-slate-600">執行差異比對</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0">4</span>
+            <span class="font-medium text-slate-600">檢視明細與匯出報表</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- 步驟 1：檔案匯入區 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 基準檔 A -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">A</span>
+              <h2 class="font-semibold text-slate-800">基準檔（舊版／原始資料）</h2>
+            </div>
+            <button id="clearA" type="button" class="hidden text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer">清除檔案</button>
+          </div>
+          <div class="p-5 flex-1 flex flex-col gap-4">
+            <div id="dropzoneA" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-blue-400 hover:bg-slate-50 transition cursor-pointer">
+              <input id="fileInputA" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              <div class="mx-auto w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">拖曳檔案至此，或點擊選擇檔案</p>
+              <p class="text-xs text-slate-400 mt-1">支援 .xlsx、.xls、.csv（可處理數萬列資料）</p>
+            </div>
+
+            <!-- 檔案 A 資訊卡 -->
+            <div id="infoA" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3 text-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p id="fileNameA" class="font-semibold text-slate-800 truncate"></p>
+                  <p id="fileMetaA" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-medium">已讀取</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                <div>
+                  <label for="sheetSelectA" class="block text-xs font-medium text-slate-600 mb-1">選擇工作表 (Sheet)</label>
+                  <select id="sheetSelectA" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></select>
+                </div>
+                <div class="flex items-end">
+                  <div id="sheetStatsA" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2 w-full"></div>
+                </div>
+              </div>
+              <button id="previewBtnA" type="button" class="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer">
+                👁️ 檢視前 20 列原始資料預覽
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 目標檔 B -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-xs font-bold">B</span>
+              <h2 class="font-semibold text-slate-800">目標檔（新版／待比對資料）</h2>
+            </div>
+            <button id="clearB" type="button" class="hidden text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer">清除檔案</button>
+          </div>
+          <div class="p-5 flex-1 flex flex-col gap-4">
+            <div id="dropzoneB" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-blue-400 hover:bg-slate-50 transition cursor-pointer">
+              <input id="fileInputB" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              <div class="mx-auto w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">拖曳檔案至此，或點擊選擇檔案</p>
+              <p class="text-xs text-slate-400 mt-1">支援 .xlsx、.xls、.csv（可處理數萬列資料）</p>
+            </div>
+
+            <!-- 檔案 B 資訊卡 -->
+            <div id="infoB" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3 text-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p id="fileNameB" class="font-semibold text-slate-800 truncate"></p>
+                  <p id="fileMetaB" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <span class="shrink-0 px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-medium">已讀取</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                <div>
+                  <label for="sheetSelectB" class="block text-xs font-medium text-slate-600 mb-1">選擇工作表 (Sheet)</label>
+                  <select id="sheetSelectB" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></select>
+                </div>
+                <div class="flex items-end">
+                  <div id="sheetStatsB" class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2 w-full"></div>
+                </div>
+              </div>
+              <button id="previewBtnB" type="button" class="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer">
+                👁️ 檢視前 20 列原始資料預覽
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 2：比對規則設定區 -->
+      <div id="configSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+            <span>⚙️</span> 比對規則設定
+          </h2>
+          <span id="commonColsHint" class="text-xs text-slate-500">請先上傳兩份檔案以自動偵測共同欄位</span>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- 主鍵 (Key) 設定 -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-semibold text-slate-800">1. 比對主鍵 (Key)</label>
+              <span class="text-[11px] text-slate-500">可勾選多個欄位組合</span>
+            </div>
+            <div id="keyColsContainer" class="max-h-48 overflow-y-auto custom-scrollbar border border-slate-200 rounded-xl p-2.5 bg-slate-50 space-y-1.5 text-sm">
+              <p class="text-xs text-slate-400 text-center py-6">尚未載入共同欄位</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label for="duplicatePolicy" class="text-slate-600 font-medium shrink-0">主鍵重複處理：</label>
+              <select id="duplicatePolicy" class="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="last">保留最後一筆並提示</option>
+                <option value="first">保留第一筆並提示</option>
+                <option value="index">依序號自動區分（Key#1, #2）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 比對欄位勾選 -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-semibold text-slate-800">2. 要比對的欄位</label>
+              <div class="flex items-center gap-2 text-xs">
+                <button id="btnSelectAllCols" type="button" class="text-blue-600 hover:underline font-medium cursor-pointer">全選</button>
+                <span class="text-slate-300">|</span>
+                <button id="btnDeselectAllCols" type="button" class="text-slate-500 hover:underline font-medium cursor-pointer">全不選</button>
+              </div>
+            </div>
+            <div id="compareColsContainer" class="max-h-48 overflow-y-auto custom-scrollbar border border-slate-200 rounded-xl p-2.5 bg-slate-50 space-y-1.5 text-sm">
+              <p class="text-xs text-slate-400 text-center py-6">尚未載入共同欄位</p>
+            </div>
+            <p class="text-[11px] text-slate-500">預設勾選所有共同欄位（主鍵欄位將自動用於資料對齊）。</p>
+          </div>
+
+          <!-- 容錯選項與執行按鈕 -->
+          <div class="flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <label class="text-sm font-semibold text-slate-800 block">3. 比對容錯選項</label>
+              <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-sm">
+                <input id="optTrim" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span>忽略字串前後空白 <span class="text-xs text-slate-400 block">例如 " ABC " 視為 "ABC"</span></span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-sm">
+                <input id="optIgnoreCase" type="checkbox" class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span>忽略英文字母大小寫 <span class="text-xs text-slate-400 block">例如 "abc" 視為 "ABC"</span></span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-sm">
+                <input id="optFloatTol" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span class="w-full">
+                  數值容許微小浮點誤差
+                  <span class="flex items-center gap-1.5 mt-1 text-xs text-slate-500">
+                    誤差範圍 ≤
+                    <input id="floatTolerance" type="number" step="0.0001" min="0" value="0.0001" class="w-24 rounded border border-slate-300 px-1.5 py-0.5 text-slate-700" />
+                  </span>
+                </span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-sm">
+                <input id="optNullEmpty" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span>將 null / undefined / 空字串視為相同</span>
+              </label>
+            </div>
+
+            <button id="btnRunCompare" type="button" disabled class="w-full py-3 px-4 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-sm hover:shadow transition flex items-center justify-center gap-2 cursor-pointer">
+              <svg id="compareSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+              </svg>
+              <span id="compareBtnText">🚀 開始執行差異比對</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 3 & 4：差異摘要儀表板與明細檢視區 -->
+      <div id="resultsSection" class="hidden space-y-6">
+
+        <!-- 主鍵重複或欄位缺漏提示 -->
+        <div id="compareWarnings" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900 space-y-1"></div>
+
+        <!-- 四類統計卡片 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <button data-filter="added" class="stat-card text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-400 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">新增（僅 B 有）</span>
+              <span class="text-xl">➕</span>
+            </div>
+            <p id="statAdded" class="text-3xl font-bold text-emerald-600 mt-3">0</p>
+            <p class="text-xs text-slate-400 mt-1">點擊篩選新增項目</p>
+          </button>
+
+          <button data-filter="deleted" class="stat-card text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-rose-400 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">刪除（僅 A 有）</span>
+              <span class="text-xl">➖</span>
+            </div>
+            <p id="statDeleted" class="text-3xl font-bold text-rose-600 mt-3">0</p>
+            <p class="text-xs text-slate-400 mt-1">點擊篩選刪除項目</p>
+          </button>
+
+          <button data-filter="modified" class="stat-card text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-amber-400 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">內容修改</span>
+              <span class="text-xl">✏️</span>
+            </div>
+            <p id="statModified" class="text-3xl font-bold text-amber-600 mt-3">0</p>
+            <p class="text-xs text-slate-400 mt-1">點擊篩選有異動列</p>
+          </button>
+
+          <button data-filter="unchanged" class="stat-card text-left bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-slate-400 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">完全一致</span>
+              <span class="text-xl">✅</span>
+            </div>
+            <p id="statUnchanged" class="text-3xl font-bold text-slate-700 mt-3">0</p>
+            <p class="text-xs text-slate-400 mt-1">點擊檢視一致資料</p>
+          </button>
+        </div>
+
+        <!-- 差異明細與匯出工具列 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- 篩選與搜尋 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-semibold">
+                <button data-filter="all_diff" class="filter-pill px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm cursor-pointer">全部差異</button>
+                <button data-filter="modified" class="filter-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">僅修改</button>
+                <button data-filter="added" class="filter-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">僅新增</button>
+                <button data-filter="deleted" class="filter-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">僅刪除</button>
+                <button data-filter="unchanged" class="filter-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">完全一致</button>
+              </div>
+              <div class="relative flex-1 min-w-[200px]">
+                <input id="searchInput" type="text" placeholder="搜尋主鍵或欄位內容..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 匯出報表按鈕 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-2 text-xs text-slate-600 mr-1">
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="expSummary" type="checkbox" checked class="rounded text-blue-600" />摘要</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="expAllDiff" type="checkbox" checked class="rounded text-blue-600" />全部差異</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="expMod" type="checkbox" checked class="rounded text-blue-600" />修改</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="expAdd" type="checkbox" checked class="rounded text-blue-600" />新增</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="expDel" type="checkbox" checked class="rounded text-blue-600" />刪除</label>
+              </div>
+              <button id="btnExportExcel" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                一鍵匯出 .xlsx 報表
+              </button>
+            </div>
+          </div>
+
+          <!-- 表格容器 -->
+          <div class="overflow-x-auto overflow-y-auto max-h-[560px] custom-scrollbar">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead id="diffTableHead" class="sticky-header bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200"></thead>
+              <tbody id="diffTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+
+          <!-- 分頁控制列 -->
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+            <span id="paginationInfo">顯示 0 筆</span>
+            <div class="flex items-center gap-2">
+              <button id="btnPrevPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">上一頁</button>
+              <span id="pageIndicator" class="font-medium">第 1 / 1 頁</span>
+              <button id="btnNextPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 cursor-pointer">下一頁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 欄位統計與缺漏值健檢 ==================== -->
+    <section id="panel-profile" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">🩺 欄位統計與缺漏值健檢</h2>
+            <p class="text-xs text-slate-500 mt-0.5">上傳單一 Excel / CSV 檔案，自動分析每個欄位的資料型態、缺漏值比例、唯一值數量與數值統計。</p>
+          </div>
+          <label class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer inline-flex items-center gap-2 shrink-0">
+            <span>選擇檔案進行健檢</span>
+            <input id="profileFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+        </div>
+
+        <div id="profileEmpty" class="text-center py-12 text-slate-400 text-sm">
+          尚未選擇檔案。您也可以在「兩份 Excel 差異比對」上傳基準檔 A 後，直接點擊下方按鈕健檢基準檔 A。
+          <div class="mt-3">
+            <button id="btnProfileUseA" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer">使用目前已載入的基準檔 A</button>
+          </div>
+        </div>
+
+        <div id="profileResults" class="hidden space-y-4">
+          <div id="profileSummaryBar" class="flex flex-wrap gap-3 text-xs"></div>
+          <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">欄位名稱</th>
+                  <th class="px-4 py-3">推估型態</th>
+                  <th class="px-4 py-3">有效筆數</th>
+                  <th class="px-4 py-3">缺漏值 (比例)</th>
+                  <th class="px-4 py-3">唯一值數</th>
+                  <th class="px-4 py-3">數值統計 (最小 / 最大 / 平均)</th>
+                </tr>
+              </thead>
+              <tbody id="profileTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 多檔合併／去重整理 ==================== -->
+    <section id="panel-merge" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">🧩 多檔合併／去重整理</h2>
+            <p class="text-xs text-slate-500 mt-0.5">一次選擇多個 Excel / CSV 檔案，自動縱向合併（自動對齊欄位名稱）並可一鍵移除完全重複的資料列。</p>
+          </div>
+          <label class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer inline-flex items-center gap-2 shrink-0">
+            <span>選擇多個檔案</span>
+            <input id="mergeFileInput" type="file" accept=".xlsx,.xls,.csv" multiple class="hidden" />
+          </label>
+        </div>
+
+        <div id="mergeFileList" class="text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200 p-4">
+          尚未選擇任何檔案（支援同時選取 2 個以上的 .xlsx / .xls / .csv 檔案）。
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input id="mergeDedupe" type="checkbox" checked class="rounded text-blue-600" />
+            合併後自動移除完全重複的資料列
+          </label>
+          <button id="btnRunMerge" type="button" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-sm font-semibold transition cursor-pointer">
+            執行合併並下載 .xlsx
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 原始資料抽樣預覽 Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="previewModalTitle" class="font-bold text-slate-800">原始資料預覽（前 20 列）</h3>
+          <p id="previewModalSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="closePreviewModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="overflow-auto custom-scrollbar flex-1 p-0">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead id="previewHead" class="sticky-header bg-slate-100 text-slate-700 border-b border-slate-200"></thead>
+          <tbody id="previewBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Excel 離線自動分析工具・完全在瀏覽器本機運算</span>
+      <span>支援 Excel (.xlsx / .xls) 與 CSV 格式解析與匯出</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 0. 初始化與全域狀態
+    // =========================================================================
+    if (typeof XLSX === 'undefined') {
+      document.getElementById('libWarning').classList.remove('hidden');
+    }
+
+    const state = {
+      A: null, // { fileName, fileSize, workbook, sheetName, headers, rows }
+      B: null,
+      commonHeaders: [],
+      diffResult: null, // { added, deleted, modified, unchanged, compareCols, keyCols, warnings, summary }
+      currentFilter: 'all_diff',
+      searchQuery: '',
+      page: 1,
+      pageSize: 50,
+      mergeFiles: []
+    };
+
+    // 簡易 Toast 通知（取代 alert）
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg border transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 1. 分頁切換
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('bg-slate-50', 'text-blue-700', 'border-blue-600', 'font-semibold');
+          b.classList.add('text-slate-300', 'border-transparent', 'font-medium');
+        });
+        btn.classList.add('bg-slate-50', 'text-blue-700', 'border-blue-600', 'font-semibold');
+        btn.classList.remove('text-slate-300', 'border-transparent', 'font-medium');
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${target}`).classList.remove('hidden');
+      });
+    });
+
+    // =========================================================================
+    // 2. 檔案讀取與工作表解析（含防呆）
+    // =========================================================================
+    function parseWorkbookSheet(workbook, sheetName) {
+      const sheet = workbook.Sheets[sheetName];
+      if (!sheet) throw new Error(`找不到工作表「${sheetName}」`);
+
+      // 使用 array-of-arrays 模式精準處理空白欄位名稱與重複表頭
+      const rawAoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      if (!rawAoa || rawAoa.length === 0) {
+        return { headers: [], rows: [] };
+      }
+
+      const headerRow = rawAoa[0];
+      const usedNames = new Map();
+      const headers = headerRow.map((cell, idx) => {
+        let name = String(cell ?? '').trim();
+        if (!name) name = `未命名欄位_${idx + 1}`;
+        if (usedNames.has(name)) {
+          const count = usedNames.get(name) + 1;
+          usedNames.set(name, count);
+          name = `${name}_${count}`;
+        } else {
+          usedNames.set(name, 1);
+        }
+        return name;
+      });
+
+      const rows = [];
+      for (let r = 1; r < rawAoa.length; r++) {
+        const arr = rawAoa[r];
+        // 忽略整列完全空白的資料
+        const isAllEmpty = arr.every(v => v === '' || v === null || v === undefined);
+        if (isAllEmpty) continue;
+        const obj = {};
+        for (let c = 0; c < headers.length; c++) {
+          obj[headers[c]] = arr[c] !== undefined ? arr[c] : '';
+        }
+        rows.push(obj);
+      }
+      return { headers, rows };
+    }
+
+    function handleFileUpload(file, side) {
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('SheetJS 套件未載入，無法解析檔案', 'error');
+        return;
+      }
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['xlsx', 'xls', 'csv'].includes(ext)) {
+        showToast('僅支援 .xlsx、.xls 或 .csv 格式檔案', 'warning');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+            showToast(`檔案「${file.name}」內沒有任何工作表`, 'error');
+            return;
+          }
+          const firstSheet = workbook.SheetNames[0];
+          const parsed = parseWorkbookSheet(workbook, firstSheet);
+
+          state[side] = {
+            fileName: file.name,
+            fileSize: file.size,
+            workbook,
+            sheetName: firstSheet,
+            headers: parsed.headers,
+            rows: parsed.rows
+          };
+
+          renderFileCard(side);
+          updateCommonColumns();
+          showToast(`已成功載入${side === 'A' ? '基準檔 A' : '目標檔 B'}：${file.name}`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast(`讀取「${file.name}」失敗：${err.message}`, 'error');
+        }
+      };
+      reader.onerror = () => showToast(`讀取檔案「${file.name}」時發生錯誤`, 'error');
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderFileCard(side) {
+      const data = state[side];
+      const infoEl = document.getElementById(`info${side}`);
+      const clearBtn = document.getElementById(`clear${side}`);
+      const dropzone = document.getElementById(`dropzone${side}`);
+
+      if (!data) {
+        infoEl.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        dropzone.classList.remove('hidden');
+        return;
+      }
+
+      infoEl.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+      document.getElementById(`fileName${side}`).textContent = data.fileName;
+      document.getElementById(`fileMeta${side}`).textContent = `大小：${formatBytes(data.fileSize)} ・ 工作表數：${data.workbook.SheetNames.length}`;
+
+      const select = document.getElementById(`sheetSelect${side}`);
+      select.innerHTML = data.workbook.SheetNames
+        .map(s => `<option value="${escapeHtml(s)}" ${s === data.sheetName ? 'selected' : ''}>${escapeHtml(s)}</option>`)
+        .join('');
+
+      document.getElementById(`sheetStats${side}`).innerHTML =
+        `總列數：<b class="text-slate-800">${data.rows.length.toLocaleString()}</b> ｜ 欄位數：<b class="text-slate-800">${data.headers.length}</b>`;
+    }
+
+    // 綁定上傳區與拖曳事件
+    ['A', 'B'].forEach(side => {
+      const dz = document.getElementById(`dropzone${side}`);
+      const input = document.getElementById(`fileInput${side}`);
+
+      dz.addEventListener('click', () => input.click());
+      input.addEventListener('change', (e) => handleFileUpload(e.target.files[0], side));
+
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.classList.add('drop-active');
+      });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('drop-active');
+        handleFileUpload(e.dataTransfer.files[0], side);
+      });
+
+      document.getElementById(`sheetSelect${side}`).addEventListener('change', (e) => {
+        if (!state[side]) return;
+        const newSheet = e.target.value;
+        try {
+          const parsed = parseWorkbookSheet(state[side].workbook, newSheet);
+          state[side].sheetName = newSheet;
+          state[side].headers = parsed.headers;
+          state[side].rows = parsed.rows;
+          renderFileCard(side);
+          updateCommonColumns();
+        } catch (err) {
+          showToast(`切換工作表失敗：${err.message}`, 'error');
+        }
+      });
+
+      document.getElementById(`clear${side}`).addEventListener('click', () => {
+        state[side] = null;
+        input.value = '';
+        renderFileCard(side);
+        updateCommonColumns();
+        document.getElementById('resultsSection').classList.add('hidden');
+      });
+
+      document.getElementById(`previewBtn${side}`).addEventListener('click', () => openPreviewModal(side));
+    });
+
+    // 預覽 Modal
+    function openPreviewModal(side) {
+      const data = state[side];
+      if (!data) return;
+      document.getElementById('previewModalTitle').textContent = `${side === 'A' ? '基準檔 A' : '目標檔 B'} 原始資料預覽（前 20 列）`;
+      document.getElementById('previewModalSub').textContent = `${data.fileName} ／ 工作表：${data.sheetName}（共 ${data.rows.length.toLocaleString()} 列）`;
+
+      const head = document.getElementById('previewHead');
+      const body = document.getElementById('previewBody');
+      head.innerHTML = `<tr><th class="px-3 py-2 bg-slate-200">#</th>${data.headers.map(h => `<th class="px-3 py-2 whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}</tr>`;
+
+      const sample = data.rows.slice(0, 20);
+      if (sample.length === 0) {
+        body.innerHTML = `<tr><td colspan="${data.headers.length + 1}" class="px-4 py-8 text-center text-slate-400">此工作表沒有資料列</td></tr>`;
+      } else {
+        body.innerHTML = sample.map((row, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-1.5 text-slate-400 font-mono">${idx + 1}</td>
+            ${data.headers.map(h => `<td class="px-3 py-1.5 whitespace-nowrap max-w-[240px] truncate" title="${escapeHtml(row[h])}">${escapeHtml(row[h])}</td>`).join('')}
+          </tr>
+        `).join('');
+      }
+      document.getElementById('previewModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closePreviewModal').addEventListener('click', () => {
+      document.getElementById('previewModal').classList.add('hidden');
+    });
+    document.getElementById('previewModal').addEventListener('click', (e) => {
+      if (e.target.id === 'previewModal') e.target.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 3. 更新共同欄位與主鍵設定區
+    // =========================================================================
+    function updateCommonColumns() {
+      const keyContainer = document.getElementById('keyColsContainer');
+      const colContainer = document.getElementById('compareColsContainer');
+      const hint = document.getElementById('commonColsHint');
+      const runBtn = document.getElementById('btnRunCompare');
+
+      if (!state.A || !state.B) {
+        state.commonHeaders = [];
+        keyContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">請先上傳兩份檔案</p>';
+        colContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">請先上傳兩份檔案</p>';
+        hint.textContent = '請先上傳兩份檔案以自動偵測共同欄位';
+        runBtn.disabled = true;
+        return;
+      }
+
+      const setB = new Set(state.B.headers);
+      const common = state.A.headers.filter(h => setB.has(h));
+      state.commonHeaders = common;
+
+      if (common.length === 0) {
+        keyContainer.innerHTML = '<p class="text-xs text-rose-500 text-center py-6">兩份檔案沒有共同欄位名稱</p>';
+        colContainer.innerHTML = '<p class="text-xs text-rose-500 text-center py-6">兩份檔案沒有共同欄位名稱</p>';
+        hint.textContent = '⚠️ 偵測到 0 個共同欄位，請確認工作表或標題列';
+        runBtn.disabled = true;
+        return;
+      }
+
+      hint.innerHTML = `已偵測到 <b class="text-blue-700">${common.length}</b> 個共同欄位（A 共 ${state.A.headers.length} 欄 / B 共 ${state.B.headers.length} 欄）`;
+
+      keyContainer.innerHTML = common.map((h, i) => `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer">
+          <input type="checkbox" class="key-col-cb rounded border-slate-300 text-blue-600 focus:ring-blue-500" value="${escapeHtml(h)}" ${i === 0 ? 'checked' : ''} />
+          <span class="truncate" title="${escapeHtml(h)}">${escapeHtml(h)}</span>
+        </label>
+      `).join('');
+
+      colContainer.innerHTML = common.map(h => `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer">
+          <input type="checkbox" class="cmp-col-cb rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" value="${escapeHtml(h)}" checked />
+          <span class="truncate" title="${escapeHtml(h)}">${escapeHtml(h)}</span>
+        </label>
+      `).join('');
+
+      runBtn.disabled = false;
+    }
+
+    document.getElementById('btnSelectAllCols').addEventListener('click', () => {
+      document.querySelectorAll('.cmp-col-cb').forEach(cb => cb.checked = true);
+    });
+    document.getElementById('btnDeselectAllCols').addEventListener('click', () => {
+      document.querySelectorAll('.cmp-col-cb').forEach(cb => cb.checked = false);
+    });
+
+    // =========================================================================
+    // 4. 核心差異比對演算法
+    // =========================================================================
+    function normalizeVal(val, opts) {
+      if (val === null || val === undefined || (opts.nullEmpty && String(val).trim() === '')) {
+        return opts.nullEmpty ? '' : String(val);
+      }
+      let str = String(val);
+      if (opts.trim) str = str.trim();
+      if (opts.ignoreCase) str = str.toLowerCase();
+      return str;
+    }
+
+    function valuesEqual(a, b, opts) {
+      const na = normalizeVal(a, opts);
+      const nb = normalizeVal(b, opts);
+      if (na === nb) return true;
+
+      if (opts.floatTol && na !== '' && nb !== '') {
+        const numA = Number(na.replace(/,/g, ''));
+        const numB = Number(nb.replace(/,/g, ''));
+        if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+          return Math.abs(numA - numB) <= opts.tolerance;
+        }
+      }
+      return false;
+    }
+
+    function runCompare() {
+      const keyCols = Array.from(document.querySelectorAll('.key-col-cb:checked')).map(cb => cb.value);
+      const compareCols = Array.from(document.querySelectorAll('.cmp-col-cb:checked')).map(cb => cb.value);
+
+      if (keyCols.length === 0) {
+        showToast('請至少選擇一個比對主鍵 (Key)', 'warning');
+        return;
+      }
+      if (compareCols.length === 0) {
+        showToast('請至少勾選一個要比對的欄位', 'warning');
+        return;
+      }
+
+      const opts = {
+        trim: document.getElementById('optTrim').checked,
+        ignoreCase: document.getElementById('optIgnoreCase').checked,
+        floatTol: document.getElementById('optFloatTol').checked,
+        tolerance: parseFloat(document.getElementById('floatTolerance').value) || 0,
+        nullEmpty: document.getElementById('optNullEmpty').checked,
+        duplicatePolicy: document.getElementById('duplicatePolicy').value
+      };
+
+      const btn = document.getElementById('btnRunCompare');
+      const spinner = document.getElementById('compareSpinner');
+      const btnText = document.getElementById('compareBtnText');
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = '正在比對資料...';
+
+      // 使用 setTimeout 讓 UI 有機會繪製 loading 狀態
+      setTimeout(() => {
+        try {
+          const buildMap = (rows, label) => {
+            const map = new Map();
+            const dupCounter = new Map();
+            let dupCount = 0;
+
+            for (const row of rows) {
+              const rawKey = keyCols.map(k => normalizeVal(row[k], { trim: opts.trim, ignoreCase: opts.ignoreCase, nullEmpty: true })).join(' | ');
+              if (map.has(rawKey) || dupCounter.has(rawKey)) {
+                dupCount++;
+                if (opts.duplicatePolicy === 'first') continue;
+                if (opts.duplicatePolicy === 'index') {
+                  const idx = (dupCounter.get(rawKey) || 1) + 1;
+                  dupCounter.set(rawKey, idx);
+                  map.set(`${rawKey}#${idx}`, row);
+                  continue;
+                }
+              } else {
+                dupCounter.set(rawKey, 1);
+              }
+              map.set(rawKey, row);
+            }
+            return { map, dupCount, label };
+          };
+
+          const builtA = buildMap(state.A.rows, '基準檔 A');
+          const builtB = buildMap(state.B.rows, '目標檔 B');
+          const warnings = [];
+
+          if (builtA.dupCount > 0) warnings.push(`基準檔 A 偵測到 ${builtA.dupCount} 筆主鍵重複資料（已依設定處理）。`);
+          if (builtB.dupCount > 0) warnings.push(`目標檔 B 偵測到 ${builtB.dupCount} 筆主鍵重複資料（已依設定處理）。`);
+
+          const added = [];
+          const deleted = [];
+          const modified = [];
+          const unchanged = [];
+
+          const allKeys = new Set([...builtA.map.keys(), ...builtB.map.keys()]);
+
+          for (const key of allKeys) {
+            const inA = builtA.map.has(key);
+            const inB = builtB.map.has(key);
+
+            if (!inA && inB) {
+              added.push({ status: 'added', key, rowA: null, rowB: builtB.map.get(key), changedCols: [] });
+            } else if (inA && !inB) {
+              deleted.push({ status: 'deleted', key, rowA: builtA.map.get(key), rowB: null, changedCols: [] });
+            } else {
+              const rowA = builtA.map.get(key);
+              const rowB = builtB.map.get(key);
+              const changedCols = [];
+              for (const col of compareCols) {
+                if (!valuesEqual(rowA[col], rowB[col], opts)) {
+                  changedCols.push(col);
+                }
+              }
+              if (changedCols.length > 0) {
+                modified.push({ status: 'modified', key, rowA, rowB, changedCols });
+              } else {
+                unchanged.push({ status: 'unchanged', key, rowA, rowB, changedCols: [] });
+              }
+            }
+          }
+
+          state.diffResult = {
+            added,
+            deleted,
+            modified,
+            unchanged,
+            keyCols,
+            compareCols,
+            warnings,
+            opts,
+            timestamp: new Date().toLocaleString('zh-TW')
+          };
+
+          renderResultsDashboard();
+          showToast('比對完成！請檢視下方差異報告', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast(`比對過程發生錯誤：${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+          btnText.textContent = '🚀 開始執行差異比對';
+        }
+      }, 30);
+    }
+
+    document.getElementById('btnRunCompare').addEventListener('click', runCompare);
+
+    // =========================================================================
+    // 5. 渲染儀表板、篩選與差異明細表
+    // =========================================================================
+    function renderResultsDashboard() {
+      const res = state.diffResult;
+      if (!res) return;
+
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      const warnBox = document.getElementById('compareWarnings');
+      if (res.warnings.length > 0) {
+        warnBox.innerHTML = res.warnings.map(w => `<div>⚠️ ${escapeHtml(w)}</div>`).join('');
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      document.getElementById('statAdded').textContent = res.added.length.toLocaleString();
+      document.getElementById('statDeleted').textContent = res.deleted.length.toLocaleString();
+      document.getElementById('statModified').textContent = res.modified.length.toLocaleString();
+      document.getElementById('statUnchanged').textContent = res.unchanged.length.toLocaleString();
+
+      state.page = 1;
+      renderDiffTable();
+      document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function getFilteredRecords() {
+      const res = state.diffResult;
+      if (!res) return [];
+      let list = [];
+      if (state.currentFilter === 'all_diff') {
+        list = [...res.modified, ...res.added, ...res.deleted];
+      } else if (state.currentFilter === 'modified') {
+        list = res.modified;
+      } else if (state.currentFilter === 'added') {
+        list = res.added;
+      } else if (state.currentFilter === 'deleted') {
+        list = res.deleted;
+      } else if (state.currentFilter === 'unchanged') {
+        list = res.unchanged;
+      }
+
+      const q = state.searchQuery.trim().toLowerCase();
+      if (!q) return list;
+
+      return list.filter(item => {
+        if (item.key.toLowerCase().includes(q)) return true;
+        for (const col of res.compareCols) {
+          const valA = item.rowA ? String(item.rowA[col] ?? '').toLowerCase() : '';
+          const valB = item.rowB ? String(item.rowB[col] ?? '').toLowerCase() : '';
+          if (valA.includes(q) || valB.includes(q)) return true;
+        }
+        return false;
+      });
+    }
+
+    function renderDiffTable() {
+      const res = state.diffResult;
+      if (!res) return;
+
+      const records = getFilteredRecords();
+      const totalPages = Math.max(1, Math.ceil(records.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageItems = records.slice(startIdx, startIdx + state.pageSize);
+
+      const head = document.getElementById('diffTableHead');
+      const body = document.getElementById('diffTableBody');
+
+      head.innerHTML = `
+        <tr>
+          <th class="px-4 py-3 whitespace-nowrap">狀態</th>
+          <th class="px-4 py-3 whitespace-nowrap">主鍵 (${escapeHtml(res.keyCols.join(' + '))})</th>
+          ${res.compareCols.map(c => `<th class="px-4 py-3 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+        </tr>
+      `;
+
+      if (pageItems.length === 0) {
+        body.innerHTML = `<tr><td colspan="${res.compareCols.length + 2}" class="px-4 py-12 text-center text-slate-400">沒有符合目前篩選條件的資料</td></tr>`;
+      } else {
+        body.innerHTML = pageItems.map(item => {
+          let badge = '';
+          let rowBg = '';
+          if (item.status === 'added') {
+            badge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">新增</span>';
+            rowBg = 'bg-emerald-50/40';
+          } else if (item.status === 'deleted') {
+            badge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">刪除</span>';
+            rowBg = 'bg-rose-50/40';
+          } else if (item.status === 'modified') {
+            badge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">修改</span>';
+            rowBg = 'bg-amber-50/20';
+          } else {
+            badge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">一致</span>';
+          }
+
+          const changedSet = new Set(item.changedCols);
+          const cellsHtml = res.compareCols.map(col => {
+            if (item.status === 'added') {
+              return `<td class="px-4 py-2.5 whitespace-nowrap text-emerald-800">${escapeHtml(item.rowB[col])}</td>`;
+            }
+            if (item.status === 'deleted') {
+              return `<td class="px-4 py-2.5 whitespace-nowrap text-rose-700 line-through">${escapeHtml(item.rowA[col])}</td>`;
+            }
+            if (item.status === 'modified' && changedSet.has(col)) {
+              return `
+                <td class="px-4 py-2 whitespace-nowrap bg-amber-100/70 border-l border-r border-amber-200">
+                  <div class="text-xs text-rose-600 line-through">${escapeHtml(item.rowA[col] === '' ? '(空)' : item.rowA[col])}</div>
+                  <div class="text-sm font-semibold text-emerald-700">→ ${escapeHtml(item.rowB[col] === '' ? '(空)' : item.rowB[col])}</div>
+                </td>
+              `;
+            }
+            return `<td class="px-4 py-2.5 whitespace-nowrap text-slate-600">${escapeHtml(item.rowB ? item.rowB[col] : item.rowA[col])}</td>`;
+          }).join('');
+
+          return `
+            <tr class="${rowBg} hover:bg-slate-50 transition">
+              <td class="px-4 py-2.5 whitespace-nowrap">${badge}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap font-mono font-medium text-slate-800">${escapeHtml(item.key)}</td>
+              ${cellsHtml}
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('paginationInfo').textContent = `共 ${records.length.toLocaleString()} 筆，目前顯示第 ${records.length === 0 ? 0 : startIdx + 1} - ${Math.min(startIdx + state.pageSize, records.length)} 筆`;
+      document.getElementById('pageIndicator').textContent = `第 ${state.page} / ${totalPages} 頁`;
+      document.getElementById('btnPrevPage').disabled = state.page <= 1;
+      document.getElementById('btnNextPage').disabled = state.page >= totalPages;
+
+      // 同步更新篩選 pill 樣式
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        if (pill.dataset.filter === state.currentFilter) {
+          pill.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          pill.classList.remove('text-slate-600');
+        } else {
+          pill.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+          pill.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    document.querySelectorAll('.filter-pill, .stat-card').forEach(el => {
+      el.addEventListener('click', () => {
+        if (!state.diffResult) return;
+        state.currentFilter = el.dataset.filter;
+        state.page = 1;
+        renderDiffTable();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      state.page = 1;
+      renderDiffTable();
+    });
+
+    document.getElementById('btnPrevPage').addEventListener('click', () => {
+      if (state.page > 1) { state.page--; renderDiffTable(); }
+    });
+    document.getElementById('btnNextPage').addEventListener('click', () => {
+      state.page++;
+      renderDiffTable();
+    });
+
+    // =========================================================================
+    // 6. 一鍵匯出多工作表 Excel 報表
+    // =========================================================================
+    document.getElementById('btnExportExcel').addEventListener('click', () => {
+      const res = state.diffResult;
+      if (!res) return;
+
+      const wb = XLSX.utils.book_new();
+      let sheetAdded = 0;
+
+      if (document.getElementById('expSummary').checked) {
+        const summaryData = [
+          { 項目: '比對時間', 內容: res.timestamp },
+          { 項目: '基準檔 A', 內容: `${state.A.fileName} (${state.A.sheetName})` },
+          { 項目: '目標檔 B', 內容: `${state.B.fileName} (${state.B.sheetName})` },
+          { 項目: '比對主鍵', 內容: res.keyCols.join(' + ') },
+          { 項目: '新增筆數（僅 B 有）', 內容: res.added.length },
+          { 項目: '刪除筆數（僅 A 有）', 內容: res.deleted.length },
+          { 項目: '修改筆數', 內容: res.modified.length },
+          { 項目: '完全一致筆數', 內容: res.unchanged.length }
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryData), '比對摘要');
+        sheetAdded++;
+      }
+
+      const formatModifiedRows = (list) => list.map(item => {
+        const obj = { 狀態: '修改', 主鍵: item.key, 異動欄位: item.changedCols.join(', ') };
+        res.compareCols.forEach(c => {
+          if (item.changedCols.includes(c)) {
+            obj[`${c}(A舊值)`] = item.rowA[c];
+            obj[`${c}(B新值)`] = item.rowB[c];
+          } else {
+            obj[c] = item.rowB[c];
+          }
+        });
+        return obj;
+      });
+
+      const formatSimpleRows = (list, label, sourceKey) => list.map(item => {
+        const obj = { 狀態: label, 主鍵: item.key };
+        res.compareCols.forEach(c => { obj[c] = item[sourceKey][c]; });
+        return obj;
+      });
+
+      if (document.getElementById('expAllDiff').checked) {
+        const all = [
+          ...formatModifiedRows(res.modified).map(r => ({ ...r })),
+          ...formatSimpleRows(res.added, '新增', 'rowB'),
+          ...formatSimpleRows(res.deleted, '刪除', 'rowA')
+        ];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(all.length ? all : [{ 訊息: '無任何差異' }]), '全部差異明細');
+        sheetAdded++;
+      }
+
+      if (document.getElementById('expMod').checked) {
+        const mod = formatModifiedRows(res.modified);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mod.length ? mod : [{ 訊息: '無修改資料' }]), '修改明細');
+        sheetAdded++;
+      }
+
+      if (document.getElementById('expAdd').checked) {
+        const add = formatSimpleRows(res.added, '新增', 'rowB');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(add.length ? add : [{ 訊息: '無新增資料' }]), '新增明細');
+        sheetAdded++;
+      }
+
+      if (document.getElementById('expDel').checked) {
+        const del = formatSimpleRows(res.deleted, '刪除', 'rowA');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(del.length ? del : [{ 訊息: '無刪除資料' }]), '刪除明細');
+        sheetAdded++;
+      }
+
+      if (sheetAdded === 0) {
+        showToast('請至少勾選一個要匯出的工作表項目', 'warning');
+        return;
+      }
+
+      const fileName = `Excel差異比對報表_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`已成功匯出：${fileName}`, 'success');
+    });
+
+    // =========================================================================
+    // 7. 載入測試範例資料（一鍵體驗）
+    // =========================================================================
+    document.getElementById('btnLoadDemo').addEventListener('click', () => {
+      if (typeof XLSX === 'undefined') {
+        showToast('SheetJS 未載入，無法建立範例資料', 'error');
+        return;
+      }
+
+      const dataA = [
+        { 訂單編號: 'ORD-001', 品項代碼: 'P100', 商品名稱: '無線滑鼠', 數量: 10, 單價: 590, 狀態: '已出貨' },
+        { 訂單編號: 'ORD-002', 品項代碼: 'P200', 商品名稱: '機械鍵盤', 數量: 5, 單價: 2490, 狀態: '處理中' },
+        { 訂單編號: 'ORD-003', 品項代碼: 'P300', 商品名稱: '27吋螢幕', 數量: 2, 單價: 6990, 狀態: '已出貨' },
+        { 訂單編號: 'ORD-004', 品項代碼: 'P400', 商品名稱: '筆電支架', 數量: 8, 單價: 850, 狀態: '待付款' }
+      ];
+
+      const dataB = [
+        { 訂單編號: 'ORD-001', 品項代碼: 'P100', 商品名稱: '無線滑鼠', 數量: 10, 單價: 590, 狀態: '已出貨' },
+        { 訂單編號: 'ORD-002', 品項代碼: 'P200', 商品名稱: '機械鍵盤', 數量: 6, 單價: 2390, 狀態: '已出貨' },
+        { 訂單編號: 'ORD-003', 品項代碼: 'P300', 商品名稱: '27吋螢幕', 數量: 2, 單價: 6990.00001, 狀態: '已出貨' },
+        { 訂單編號: 'ORD-005', 品項代碼: 'P500', 商品名稱: 'USB-C 集線器', 數量: 15, 單價: 1200, 狀態: '新訂單' }
+      ];
+
+      const makeMock = (rows, name) => {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, '訂單明細');
+        return {
+          fileName: name,
+          fileSize: 12480,
+          workbook: wb,
+          sheetName: '訂單明細',
+          headers: Object.keys(rows[0]),
+          rows
+        };
+      };
+
+      state.A = makeMock(dataA, '2026_11月訂單_基準版.xlsx');
+      state.B = makeMock(dataB, '2026_12月訂單_新版.xlsx');
+      renderFileCard('A');
+      renderFileCard('B');
+      updateCommonColumns();
+
+      // 自動勾選「訂單編號 + 品項代碼」作為複合主鍵示範
+      document.querySelectorAll('.key-col-cb').forEach(cb => {
+        cb.checked = (cb.value === '訂單編號' || cb.value === '品項代碼');
+      });
+
+      showToast('已載入測試範例（複合主鍵：訂單編號 + 品項代碼），請點擊「開始執行差異比對」', 'success');
+    });
+
+    // =========================================================================
+    // 8. TAB 2: 欄位統計與缺漏值健檢（基礎可用版）
+    // =========================================================================
+    function runProfile(headers, rows, label) {
+      if (!headers || headers.length === 0) {
+        showToast('沒有可供健檢的欄位資料', 'warning');
+        return;
+      }
+      document.getElementById('profileEmpty').classList.add('hidden');
+      document.getElementById('profileResults').classList.remove('hidden');
+
+      document.getElementById('profileSummaryBar').innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">檔案：${escapeHtml(label)}</span>
+        <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-medium">總列數：${rows.length.toLocaleString()}</span>
+        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">總欄位數：${headers.length}</span>
+      `;
+
+      const tbody = document.getElementById('profileTableBody');
+      tbody.innerHTML = headers.map(col => {
+        let missing = 0;
+        const unique = new Set();
+        const nums = [];
+
+        for (const r of rows) {
+          const v = r[col];
+          if (v === '' || v === null || v === undefined) {
+            missing++;
+          } else {
+            unique.add(String(v));
+            const n = Number(String(v).replace(/,/g, ''));
+            if (!Number.isNaN(n) && String(v).trim() !== '') nums.push(n);
+          }
+        }
+
+        const valid = rows.length - missing;
+        const missPct = rows.length ? ((missing / rows.length) * 100).toFixed(1) : '0.0';
+        const isNum = valid > 0 && nums.length / valid >= 0.85;
+        let numStat = '-';
+        if (isNum && nums.length > 0) {
+          const min = Math.min(...nums);
+          const max = Math.max(...nums);
+          const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+          numStat = `${min.toLocaleString()} / ${max.toLocaleString()} / ${avg.toFixed(2)}`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(col)}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-xs font-medium ${isNum ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${isNum ? '數值' : '文字/混合'}</span></td>
+            <td class="px-4 py-2.5 text-slate-600">${valid.toLocaleString()}</td>
+            <td class="px-4 py-2.5 ${missing > 0 ? 'text-rose-600 font-semibold' : 'text-emerald-600'}">${missing.toLocaleString()} (${missPct}%)</td>
+            <td class="px-4 py-2.5 text-slate-600">${unique.size.toLocaleString()}</td>
+            <td class="px-4 py-2.5 text-slate-600 font-mono text-xs">${numStat}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('profileFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const parsed = parseWorkbookSheet(wb, wb.SheetNames[0]);
+          runProfile(parsed.headers, parsed.rows, file.name);
+        } catch (err) {
+          showToast(`健檢解析失敗：${err.message}`, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('btnProfileUseA').addEventListener('click', () => {
+      if (!state.A) {
+        showToast('基準檔 A 尚未載入', 'warning');
+        return;
+      }
+      runProfile(state.A.headers, state.A.rows, state.A.fileName);
+    });
+
+    // =========================================================================
+    // 9. TAB 3: 多檔合併／去重整理（基礎可用版）
+    // =========================================================================
+    document.getElementById('mergeFileInput').addEventListener('change', (e) => {
+      state.mergeFiles = Array.from(e.target.files || []);
+      const listEl = document.getElementById('mergeFileList');
+      const btn = document.getElementById('btnRunMerge');
+
+      if (state.mergeFiles.length === 0) {
+        listEl.textContent = '尚未選擇任何檔案。';
+        btn.disabled = true;
+        return;
+      }
+
+      listEl.innerHTML = `<p class="font-semibold text-slate-700 mb-2">已選擇 ${state.mergeFiles.length} 個檔案：</p>` +
+        '<ul class="list-disc list-inside space-y-1 text-xs">' +
+        state.mergeFiles.map(f => `<li>${escapeHtml(f.name)} (${formatBytes(f.size)})</li>`).join('') +
+        '</ul>';
+      btn.disabled = false;
+    });
+
+    document.getElementById('btnRunMerge').addEventListener('click', async () => {
+      if (state.mergeFiles.length === 0) return;
+      const dedupe = document.getElementById('mergeDedupe').checked;
+      let merged = [];
+
+      try {
+        for (const file of state.mergeFiles) {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+          const parsed = parseWorkbookSheet(wb, wb.SheetNames[0]);
+          merged.push(...parsed.rows);
+        }
+
+        const before = merged.length;
+        if (dedupe) {
+          const seen = new Set();
+          merged = merged.filter(r => {
+            const sig = JSON.stringify(r);
+            if (seen.has(sig)) return false;
+            seen.add(sig);
+            return true;
+          });
+        }
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(merged), '合併結果');
+        XLSX.writeFile(wb, `多檔合併結果_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast(`合併完成！共 ${merged.length} 列（移除重複 ${before - merged.length} 列）`, 'success');
+      } catch (err) {
+        showToast(`合併失敗：${err.message}`, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

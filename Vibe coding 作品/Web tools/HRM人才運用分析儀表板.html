@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRM 人才運用分析儀表板</title>
+<style>
+:root{
+  --bg:#f4f5f7;--surface:#ffffff;--surface2:#f9f9f9;--text:#191919;--text2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+  --border:rgba(11,11,11,.12);--accent:#257de0;--accentText:#1b64be;--accentBg:#eaf3fe;
+  --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647;--cother:#9a9a9a;
+  --good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;--goodT:#006c10;--warnT:#7a5000;--critT:#b42324;
+  --goodBg:#e7f6ea;--warnBg:#fff4d6;--critBg:#fde8e8;--shadow:0 1px 3px rgba(0,0,0,.06);
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#0b0b0b;--surface:#191919;--surface2:#202020;--text:#efefef;--text2:#9c9c9c;--grid:#303030;--axis:#474747;
+  --border:rgba(255,255,255,.12);--accent:#338ced;--accentText:#6aabf1;--accentBg:#13263d;
+  --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;--cother:#777;
+  --goodT:#53c556;--warnT:#fbb315;--critT:#eb6263;--goodBg:#12301a;--warnBg:#33290f;--critBg:#3a1616;--shadow:none;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif}
+body.noscroll{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;font-weight:650}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 20px 60px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+.btn{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--text2)}
+.small{font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+/* 頁首 */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.top h1{font-size:21px}
+.privacy{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--goodBg);color:var(--goodT);border:1px solid var(--border)}
+.top .sp{flex:1}
+.loadrow{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(280px,1fr);gap:12px;margin-bottom:12px}
+.drop{padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1.5px dashed var(--axis);border-radius:10px;background:var(--surface)}
+.drop.over{border-color:var(--accent);background:var(--accentBg)}
+.drop .hint{flex:1 1 220px;font-size:13px}
+.health{padding:10px 14px}
+.health summary{cursor:pointer;font-weight:600}
+.health table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.health th,.health td{padding:4px 6px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:top}
+.health td.n{text-align:right}
+.health ul{margin:6px 0 0;padding-left:18px;font-size:12.5px}
+/* 篩選 */
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;padding:10px 14px;margin-bottom:14px;position:sticky;top:0;z-index:20}
+.fgroup{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.fgroup>span{color:var(--text2)}
+.fgroup select{padding:5px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);min-width:110px}
+.ms{position:relative}
+.ms>summary{list-style:none;cursor:pointer;padding:5px 26px 5px 9px;border:1px solid var(--border);border-radius:7px;min-width:130px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;background:var(--surface)}
+.ms>summary::-webkit-details-marker{display:none}
+.ms>summary::after{content:"▾";position:absolute;right:9px;top:5px;color:var(--text2)}
+.ms .menu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px;min-width:180px;max-height:300px;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.ms label{display:flex;gap:7px;align-items:center;padding:3px 6px;border-radius:5px;cursor:pointer}
+.ms label:hover{background:var(--surface2)}
+.ms .acts{display:flex;gap:6px;padding:2px 4px 6px;border-bottom:1px solid var(--grid);margin-bottom:4px}
+.fnote{font-size:12px;color:var(--text2);flex-basis:100%}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{text-align:left;padding:12px 14px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;border-top:4px solid var(--axis);position:relative;min-width:0}
+.kpi:hover{border-color:var(--accent);border-top-width:4px}
+.kpi.s-good{border-top-color:var(--good)}.kpi.s-warn{border-top-color:var(--warn)}.kpi.s-crit{border-top-color:var(--crit)}
+.kpi .kt{font-size:13px;color:var(--text2);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.kpi .kv{font-size:28px;font-weight:700;line-height:1.15}
+.kpi .kv small{font-size:14px;font-weight:500;color:var(--text2);margin-left:3px}
+.kpi .ks{font-size:12.5px;color:var(--text2);min-height:18px}
+.kpi .kd{font-size:12.5px}
+.kpi .spark{height:30px}
+.kpi .more{font-size:11.5px;color:var(--accentText)}
+.kpi.na{cursor:default}
+/* 狀態標記：顏色＋形狀＋文字 */
+.st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.st-good{background:var(--goodBg);color:var(--goodT)}
+.st-warn{background:var(--warnBg);color:var(--warnT)}
+.st-crit{background:var(--critBg);color:var(--critT)}
+.st-info{background:var(--accentBg);color:var(--accentText)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:5px;border:1px solid var(--border);margin:1px 3px 1px 0;white-space:nowrap}
+.tag.t-crit{border-color:var(--crit);color:var(--critT)}
+.tag.t-warn{border-color:var(--warn);color:var(--warnT)}
+.tag.t-good{border-color:var(--good);color:var(--goodT)}
+.dup{color:var(--critT)}.ddn{color:var(--goodT)}
+/* 導覽與區塊 */
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.nav a{padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--surface);text-decoration:none;color:var(--text);font-size:13px}
+.nav a:hover{border-color:var(--accent);color:var(--accentText)}
+section.sec{margin-bottom:18px;padding:16px 18px;scroll-margin-top:90px}
+.sec>h2{font-size:17px;margin-bottom:2px}
+.sec>.desc{color:var(--text2);font-size:12.5px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{border:1px solid var(--grid);border-radius:8px;padding:12px;min-width:0}
+.panel h3{font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h3 .sp{flex:1}
+.full{grid-column:1/-1}
+.chart{width:100%;min-height:60px;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;margin:0 0 6px;padding:0;list-style:none}
+.legend button,.legend span.li{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px;border-radius:5px;cursor:pointer;color:var(--text)}
+.legend span.li{cursor:default}
+.legend button[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+.legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend .ln{width:16px;height:3px;border-radius:2px;display:inline-block}
+.insight{background:var(--surface2);border-left:3px solid var(--accent);border-radius:6px;padding:10px 14px;font-size:13.5px}
+.insight ul{margin:0;padding-left:18px}
+.insight li{margin:2px 0}
+.empty{padding:26px 16px;text-align:center;color:var(--text2);border:1px dashed var(--axis);border-radius:8px;font-size:13px;background:var(--surface2)}
+.missing{padding:16px;border-radius:8px;background:var(--warnBg);color:var(--warnT);font-size:13.5px}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+table.dt th,table.dt td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:left;vertical-align:middle}
+table.dt th{font-weight:600;color:var(--text2);background:var(--surface2);position:sticky;top:0;z-index:1}
+table.dt td.r,table.dt th.r{text-align:right;font-variant-numeric:tabular-nums}
+table.dt th button{background:none;border:0;padding:0;cursor:pointer;font-weight:600;color:inherit;text-align:inherit;width:100%}
+table.dt th[aria-sort=ascending] button::after{content:" ▲"}
+table.dt th[aria-sort=descending] button::after{content:" ▼"}
+table.dt tr.pri td{background:var(--critBg)}
+.tscroll{overflow:auto;max-width:100%}
+.scorebar{display:inline-block;height:9px;border-radius:0 4px 4px 0;background:var(--accent);vertical-align:middle;margin-right:6px}
+.weights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;align-items:end;margin-bottom:12px}
+.weights label{display:flex;flex-direction:column;font-size:12.5px;gap:2px}
+.weights input[type=range]{width:100%}
+.weights b{font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chips label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid var(--border);border-radius:99px;padding:2px 10px;cursor:pointer}
+.advice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.advice .card{padding:10px 12px;border-left:4px solid var(--crit)}
+.advice h4{font-size:14px;margin-bottom:4px}
+.welcome{padding:40px 20px;text-align:center}
+.welcome p{color:var(--text2)}
+/* tooltip */
+#tip{position:fixed;z-index:100;pointer-events:none;display:none;max-width:340px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.22)}
+#tip b{font-weight:650}
+#tip .f{color:var(--text2);font-size:11.5px;border-top:1px solid var(--grid);margin-top:4px;padding-top:4px}
+#tip .row{display:flex;gap:8px;justify-content:space-between}
+#tip .row i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:12px;width:min(1100px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal-head{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--grid);flex-wrap:wrap}
+.modal-head h2{font-size:16px;flex:1 1 200px}
+.modal-head input{padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface);min-width:200px}
+.modal-body{overflow:auto;padding:12px 16px 18px}
+.mt{margin-bottom:18px}
+.mt .mth{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.mt .mth h3{font-size:14px;flex:1}
+.mt .mth select{padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface)}
+.mt .tscroll{max-height:420px;border:1px solid var(--grid);border-radius:6px}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}.loadrow{grid-template-columns:1fr}.weights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.wrap{padding:10px 10px 40px}.kpis{grid-template-columns:1fr 1fr}.kpi .kv{font-size:22px}.filters{position:static}section.sec{padding:12px}.top h1{font-size:18px}.modal-back{padding:6px}}
+@media (max-width:420px){.kpis{grid-template-columns:1fr}}
+@media print{.filters,.nav,.loadrow,.top .btn{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>HRM 人才運用分析儀表板</h1>
+    <span class="privacy" title="所有檔案只在您的瀏覽器記憶體中解析，不會上傳到任何伺服器">🔒 資料不離開本機</span>
+    <span class="sp"></span>
+    <button class="btn" id="btnReset" type="button">重設篩選</button>
+    <button class="btn" id="btnTheme" type="button" aria-pressed="false">🌙 深色模式</button>
+  </header>
+
+  <div class="loadrow">
+    <div class="drop" id="drop">
+      <div class="hint"><b>上傳資料</b>：拖放 .xlsx 或多個 .csv 到此處<br><span class="muted small">以欄位名稱自動辨識：員工主檔／每月工時出勤／季度績效／部門編制</span></div>
+      <input type="file" id="file" accept=".xlsx,.csv" multiple hidden>
+      <button class="btn primary" type="button" id="btnFile">選擇檔案</button>
+      <button class="btn" type="button" id="btnSample">載入範例資料</button>
+      <div id="loadMsg" class="small muted" style="flex-basis:100%" role="status" aria-live="polite"></div>
+    </div>
+    <details class="card health" id="health"><summary>資料健檢（尚未載入資料）</summary><div id="healthBody"></div></details>
+  </div>
+
+  <div class="card filters" id="filters" hidden></div>
+  <div id="kpis" class="kpis" hidden></div>
+  <nav class="nav" id="nav" hidden aria-label="分析區塊導覽">
+    <a href="#s1">① 人力配置</a><a href="#s2">② 加班工時</a><a href="#s3">③ 出勤異常</a><a href="#s4">④ 績效表現</a><a href="#s5">⑤ 人力效能綜合</a>
+  </nav>
+  <main id="main">
+    <div class="card welcome" id="welcome">
+      <h2>尚未載入資料</h2>
+      <p>請上傳 HRM 人才運用 .xlsx（或 CSV），或點「載入範例資料」先看看儀表板。<br>所有解析與計算都在本機瀏覽器完成，不需要網路。</p>
+    </div>
+    <section class="card sec" id="s1" hidden><h2>① 人力配置分析</h2><div class="desc">實際在職＝員工主檔「員工狀態＝在職」依部門計數（無主檔時退回基準在職人數）；缺口＝核定−實際；編制達成率＝實際÷核定。編制分析依所選年度（多選時取最新年度）之核定數，不受職級／雇用型態篩選影響。</div><div id="s1b"></div></section>
+    <section class="card sec" id="s2" hidden><h2>② 加班工時分析</h2><div class="desc">平均加班＝Σ加班時數 ÷ 人月數。警示規則：部門平均 &gt; 全公司平均 ×1.3，或任一員工單月 &gt; 46 小時（勞基法月加班上限）。</div><div id="s2b"></div></section>
+    <section class="card sec" id="s3" hidden><h2>③ 出勤異常分析</h2><div class="desc">出勤異常＝遲到＋早退＋異常缺勤（自行加總）；異常率＝異常次數 ÷ Σ應出勤天數 ×100（每百人日）。連續 3 個月（含）以上有異常者標記「持續性」。</div><div id="s3b"></div></section>
+    <section class="card sec" id="s4" hidden><h2>④ 績效表現分析</h2><div class="desc">目標達成率＝實際值÷目標值（逐筆計算後平均）；績效分數為 1–5 分平均。</div><div id="s4b"></div></section>
+    <section class="card sec" id="s5" hidden><h2>⑤ 人力效能綜合分析</h2><div class="desc">各指標以部門間 min-max 標準化為 0–100（越高越需關注）後加權。評分前 2 名或分數 ≥ 70 標記「優先檢視」。</div>
+      <div class="panel" style="margin-bottom:14px">
+        <h3>權重設定 <span class="muted small" style="font-weight:400">（總和自動正規化為 100%）</span><span class="sp"></span><button class="btn sm" type="button" id="btnW">還原預設 30/30/15/25</button></h3>
+        <div class="weights" id="weights"></div>
+      </div>
+      <div id="s5b"></div>
+    </section>
+  </main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+/* =========================================================
+ * 全域狀態
+ * ========================================================= */
+let DATA = null;          // normalize() 之後的資料
+let F = null;             // 目前篩選
+let M = null;             // compute() 的結果
+const DEFAULT_W = {gap:30, ot:30, abn:15, ach:25};
+let W = {...DEFAULT_W};
+const HIDDEN = {};        // 折線圖圖例隱藏狀態
+const CHARTS = {};        // 圖表重繪函式（resize / 換主題用）
+let RADAR_SEL = null;     // 雷達圖選取部門
+let TREND_METRIC = 'score';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+/* ---------- 格式化 ---------- */
+const nf = {};
+function fmt(n, d=0){ if(n==null || !isFinite(n)) return '—'; const k=d; nf[k] ||= new Intl.NumberFormat('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}); return nf[k].format(n); }
+const f0 = n=>fmt(n,0), f1=n=>fmt(n,1), f2=n=>fmt(n,2);
+const pct = (r,d=1)=> r==null||!isFinite(r) ? '—' : fmt(r*100,d)+'%';
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const tipAttr = html => ` data-tip="${esc(html)}"`;
+function sum(a, fn=x=>x){ let s=0; for(const x of a){ const v=fn(x); if(v!=null&&isFinite(v)) s+=v; } return s; }
+function groupBy(a, fn){ const m=new Map(); for(const x of a){ const k=fn(x); if(!m.has(k)) m.set(k,[]); m.get(k).push(x);} return m; }
+function uniq(a){ return [...new Set(a)]; }
+/* 狀態標記：顏色＋形狀＋文字（色盲友善） */
+function stBadge(s, text){ const map={good:['●','正常'],warn:['▲','注意'],crit:['■','警示'],info:['◆','資訊']}; const [ic,lb]=map[s]||map.info; return `<span class="st st-${s}">${ic} ${esc(text||lb)}</span>`; }
+function rateStatus(r){ return r==null?'info': r<0.9?'crit': r<0.97?'warn':'good'; }
+function deltaHtml(cur, prev, fmtFn, lowerBetter, label){
+  if(cur==null||prev==null||!isFinite(cur)||!isFinite(prev)) return `<span class="muted">${label?esc(label)+'：':''}無上一期可比較</span>`;
+  const d=cur-prev; const eps=1e-9;
+  if(Math.abs(d)<eps) return `<span class="muted">${esc(label)} ＝ 持平</span>`;
+  const up=d>0; const good = lowerBetter? !up : up;
+  return `<span class="${good?'ddn':'dup'}">${up?'▲':'▼'} ${fmtFn(Math.abs(d))}（${good?'改善':'惡化'}）</span> <span class="muted">${esc(label)}</span>`;
+}
+
+/* =========================================================
+ * 1. parseXlsx()：自製 ZIP + XML 解析（不使用任何函式庫）
+ * ========================================================= */
+// 讀取 ZIP 中央目錄，回傳可讀取個別檔案的物件
+function unzip(buf){
+  const dv=new DataView(buf), u8=new Uint8Array(buf);
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error('不是有效的 .xlsx（找不到 ZIP 中央目錄）');
+  const n=dv.getUint16(eocd+10,true), cdOff=dv.getUint32(eocd+16,true);
+  if(cdOff===0xffffffff) throw new Error('不支援 ZIP64 格式的 .xlsx');
+  const files={}, td=new TextDecoder('utf-8');
+  let p=cdOff;
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) throw new Error('ZIP 中央目錄損毀');
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true);
+    const nlen=dv.getUint16(p+28,true), elen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true), lho=dv.getUint32(p+42,true);
+    const name=td.decode(u8.subarray(p+46,p+46+nlen));
+    files[name]={method,csize,lho}; files[name.toLowerCase()] ||= files[name];
+    p+=46+nlen+elen+clen;
+  }
+  return {
+    async read(name){
+      const f=files[name]||files[name.toLowerCase()]; if(!f) return null;
+      const ln=dv.getUint16(f.lho+26,true), le=dv.getUint16(f.lho+28,true);
+      const start=f.lho+30+ln+le, data=u8.subarray(start,start+f.csize);
+      let out;
+      if(f.method===0) out=data;
+      else if(f.method===8) out=await inflateRaw(data);
+      else throw new Error('不支援的壓縮方式：'+f.method);
+      return new TextDecoder('utf-8').decode(out);
+    }
+  };
+}
+// 以瀏覽器原生 DecompressionStream 解壓 deflate-raw
+async function inflateRaw(data){
+  if(typeof DecompressionStream==='undefined') throw new Error('此瀏覽器不支援 DecompressionStream，請改用新版 Chrome / Edge / Safari / Firefox');
+  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+// 欄位字母 → 0 起算索引（A→0, AA→26）
+function colIndex(ref){ let n=0; for(const ch of ref){ const c=ch.charCodeAt(0); if(c<65||c>90) break; n=n*26+c-64; } return n-1; }
+// 取得 <si>/<is> 中所有 <t> 文字（略過注音 rPh）
+function textOf(node){ let s=''; for(const t of node.getElementsByTagNameNS('*','t')){ if(t.parentNode&&t.parentNode.localName==='rPh') continue; s+=t.textContent; } return s; }
+function child(node,name){ for(const c of node.children) if(c.localName===name) return c; return null; }
+// 解析 .xlsx → [{name, rows:[[...]], date1904}]
+async function parseXlsx(buf){
+  const z=unzip(buf), P=new DOMParser();
+  const xml=async n=>{ const t=await z.read(n); return t==null?null:P.parseFromString(t,'application/xml'); };
+  const wb=await xml('xl/workbook.xml'); if(!wb) throw new Error('找不到 xl/workbook.xml');
+  const date1904=[...wb.getElementsByTagNameNS('*','workbookPr')].some(e=>/^(1|true)$/i.test(e.getAttribute('date1904')||''));
+  const relDoc=await xml('xl/_rels/workbook.xml.rels'); const rels={};
+  if(relDoc) for(const r of relDoc.getElementsByTagNameNS('*','Relationship')) rels[r.getAttribute('Id')]=r.getAttribute('Target');
+  const ssDoc=await xml('xl/sharedStrings.xml'); const ss=[];
+  if(ssDoc) for(const si of ssDoc.getElementsByTagNameNS('*','si')) ss.push(textOf(si));
+  const out=[];
+  for(const s of wb.getElementsByTagNameNS('*','sheet')){
+    const name=s.getAttribute('name');
+    const rid=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id');
+    let t=rels[rid]; if(!t) continue;
+    let path = t.startsWith('/') ? t.slice(1) : 'xl/'+t;
+    const parts=[]; for(const seg of path.split('/')){ if(seg==='..') parts.pop(); else if(seg!=='.') parts.push(seg); } path=parts.join('/');
+    const doc=await xml(path); if(!doc) continue;
+    const rows=[]; let autoRow=0;
+    for(const row of doc.getElementsByTagNameNS('*','row')){
+      const rn=parseInt(row.getAttribute('r'))||autoRow+1; autoRow=rn;
+      const arr=[]; let autoCol=0;
+      for(const c of row.children){
+        if(c.localName!=='c') continue;
+        const ref=c.getAttribute('r'); const ci= ref? colIndex(ref) : autoCol; autoCol=ci+1;  // 依儲存格參照定位欄位
+        const ty=c.getAttribute('t'), v=child(c,'v'); let val=null;
+        if(ty==='s') val= v? (ss[+v.textContent] ?? null) : null;
+        else if(ty==='inlineStr'){ const is=child(c,'is'); val= is? textOf(is): null; }
+        else if(ty==='str'||ty==='e') val= v? v.textContent : null;
+        else if(ty==='b') val= v? v.textContent==='1' : null;
+        else val= v&&v.textContent!=='' ? Number(v.textContent) : null;
+        arr[ci]=val;
+      }
+      rows[rn-1]=arr;
+    }
+    out.push({name, date1904, rows:Array.from(rows,r=>r?Array.from(r,x=>x===undefined?null:x):[])});
+  }
+  return out;
+}
+// CSV 解析（支援引號、跳脫、CRLF）
+function parseCsv(text){
+  text=text.replace(/^﻿/,''); const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(f); f=''; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=ch;
+  }
+  if(f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x!==''));
+}
+function decodeText(buf){ try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ try{ return new TextDecoder('big5').decode(buf);}catch(e2){ return new TextDecoder().decode(buf);} } }
+
+/* =========================================================
+ * 2. normalize()：以欄位名辨識工作表並轉成標準紀錄
+ * ========================================================= */
+const ID=['員工代碼','員工編號','工號','員工id','empid','employeeid'];
+const DEPT=['部門','部門名稱','所屬部門','單位'];
+const YEAR=['年度','年份','年'];
+const GRADE=['職級','職等','職位等級'];
+const DEFS={
+  emp:{label:'員工主檔', need:'員工代碼、部門、員工狀態',
+    f:{id:ID,name:['姓名','員工姓名'],dept:DEPT,grade:GRADE,hire:['到職日期','到職日','入職日期'],type:['雇用型態','僱用型態','雇用類別','僱用類別','聘僱類別','雇用類型'],status:['員工狀態','在職狀態','任職狀態','狀態']},
+    ok:m=>m.id!=null&&m.dept!=null&&m.status!=null},
+  att:{label:'每月工時出勤', need:'員工代碼、年月、加班時數／遲到早退缺勤次數',
+    f:{ym:['年月','出勤年月','期間'],year:YEAR,month:['月份','月別','月'],id:ID,dept:DEPT,days:['應出勤天數','應出勤日數','應出勤','應到天數','工作天數'],ot:['加班時數','加班時間','ot時數','加班小時','加班(小時)'],late:['遲到次數','遲到'],early:['早退次數','早退'],absent:['異常缺勤次數','異常缺勤','缺勤次數','曠職次數'],abnTotal:['出勤異常合計','異常合計','出勤異常次數','異常次數合計']},
+    ok:m=>m.id!=null&&(m.ym!=null||(m.year!=null&&m.month!=null))&&(m.ot!=null||m.late!=null)},
+  perf:{label:'季度績效', need:'員工代碼、年度季度、績效評分或目標值/實際值',
+    f:{year:YEAR,yq:['年度季度','年季','考核季度','季度','季別'],id:ID,dept:DEPT,grade:GRADE,score:['績效評分(1-5)','績效評分','績效分數','考核分數'],target:['目標值','目標'],actual:['實際值','實績','達成值','實際'],rate:['目標達成率','達成率']},
+    ok:m=>m.id!=null&&m.yq!=null&&(m.score!=null||m.rate!=null||(m.target!=null&&m.actual!=null))},
+  hc:{label:'部門編制', need:'年度、部門、核定編制人數',
+    f:{year:YEAR,dept:DEPT,approved:['核定編制人數','核定編制','核定人數','編制人數'],base:['基準在職人數','實際在職人數','在職人數','現有人數'],diff:['編制差額(實際-核定)','編制差額','差額'],src:['編制資料來源','資料來源','來源']},
+    ok:m=>m.year!=null&&m.dept!=null&&m.approved!=null}
+};
+// 欄名正規化：全形轉半形（含括號）、去空白、小寫
+function normKey(s){ return String(s??'').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0)).replace(/[\s　]/g,'').toLowerCase(); }
+// 欄位比對：先精確比對別名，再以「包含」比對（僅限 2 字以上中文別名）
+function matchHeaders(header, def){
+  const H=header.map(normKey), m={}, used=new Set();
+  for(const [k,al] of Object.entries(def.f)){ for(const a of al){ const i=H.indexOf(normKey(a)); if(i>=0&&!used.has(i)){ m[k]=i; used.add(i); break; } } }
+  for(const [k,al] of Object.entries(def.f)){ if(m[k]!=null) continue;
+    for(const a of al){ const na=normKey(a); if(na.length<2||!/[一-鿿]/.test(na)) continue; const i=H.findIndex((h,j)=>!used.has(j)&&h.includes(na)); if(i>=0){ m[k]=i; used.add(i); break; } } }
+  return m;
+}
+// 辨識工作表種類（在前 10 列中找表頭）
+function detect(rows){
+  let best=null;
+  for(let r=0;r<Math.min(10,rows.length);r++){
+    for(const [type,def] of Object.entries(DEFS)){
+      const m=matchHeaders(rows[r]||[],def); if(!def.ok(m)) continue;
+      const score=Object.keys(m).length/Object.keys(def.f).length;
+      if(!best||score>best.score) best={type,map:m,hr:r,score};
+    }
+    if(best) break;
+  }
+  return best;
+}
+const isEmpty=v=>v==null||(typeof v==='string'&&v.trim()==='');
+function toNum(v){ if(typeof v==='number') return isFinite(v)?v:null; if(typeof v==='boolean') return v?1:0; if(isEmpty(v)) return null;
+  const s=normKey(v).replace(/[,，]/g,''); const n=parseFloat(s); if(isNaN(n)) return null; return s.endsWith('%')? n/100 : n; }
+function toRate(v){ const n=toNum(v); if(n==null) return null; return (typeof v==='string'&&v.includes('%'))? n : (n>3? n/100 : n); }
+const toStr=v=>isEmpty(v)?'':String(v).trim();
+// Excel 日期序號 → Date（1900 系統含 1900/2/29 錯誤修正；亦支援 1904 系統）
+function excelDate(n, d1904){ const base= d1904? Date.UTC(1904,0,1) : (n<61? Date.UTC(1899,11,31) : Date.UTC(1899,11,30)); return new Date(base+Math.round(n*86400000)); }
+function toDate(v,d1904){ if(v==null||v==='') return null; if(typeof v==='number') return excelDate(v,d1904);
+  const m=String(v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); if(m) return new Date(Date.UTC(+m[1],+m[2]-1,+m[3])); const t=Date.parse(v); return isNaN(t)?null:new Date(t); }
+const ymd=d=>d? d.toISOString().slice(0,10):'';
+// 年月 → 'YYYY-MM'
+function toYM(v,d1904){ if(isEmpty(v)) return null;
+  if(typeof v==='number'){ if(Number.isInteger(v)&&v>=190001&&v<=299912) return `${Math.floor(v/100)}-${String(v%100).padStart(2,'0')}`; if(v>20000) return ymd(excelDate(v,d1904)).slice(0,7); return null; }
+  const m=String(v).match(/(\d{4})\D*?(\d{1,2})/); if(!m) return null; const mo=+m[2]; if(mo<1||mo>12) return null; return `${m[1]}-${String(mo).padStart(2,'0')}`; }
+function toYQ(v){ if(isEmpty(v)) return null; const s=normKey(v); let m=s.match(/(\d{4})\D*q(\d)/i)||s.match(/(\d{4})\D*第?(\d)季/)||s.match(/(\d{4})\D*(\d)$/); if(!m) return null; const q=+m[2]; if(q<1||q>4) return null; return `${m[1]}-Q${q}`; }
+const isActive=s=>/在職|現職|active|在籍/i.test(s)&&!/離|非|inactive|停/i.test(s);
+
+function normalize(sheets){
+  const D={emp:null,att:null,perf:null,hc:null,src:{},health:{}};
+  const raw={emp:[],att:[],perf:[],hc:[]}; const unknown=[];
+  for(const sh of sheets){
+    const det=detect(sh.rows);
+    if(!det){ if(sh.rows.length) unknown.push(sh.name); continue; }
+    raw[det.type].push({sh,det});
+    (D.src[det.type] ||= []).push(sh.name);
+  }
+  D.unknown=unknown;
+  for(const type of Object.keys(raw)){
+    if(!raw[type].length) continue;
+    const out=[]; const H={rows:0,missing:0,missingByField:{},dup:0,map:{}};
+    for(const {sh,det} of raw[type]){
+      const head=sh.rows[det.hr];
+      for(const [k,i] of Object.entries(det.map)) H.map[k]=String(head[i]);
+      for(let r=det.hr+1;r<sh.rows.length;r++){
+        const row=sh.rows[r]; if(!row||row.every(isEmpty)) continue;
+        const g={}; for(const [k,i] of Object.entries(det.map)){ g[k]=row[i]; if(isEmpty(row[i])&&!(k==='abnTotal'||k==='diff'||k==='src'||k==='rate')){ H.missing++; H.missingByField[k]=(H.missingByField[k]||0)+1; } }
+        const rec=normRow(type,g,sh.date1904); if(rec) out.push(rec);
+        H.rows++;
+      }
+    }
+    H.unmapped=Object.keys(DEFS[type].f).filter(k=>H.map[k]==null);
+    D[type]=out; D.health[type]=H;
+  }
+  enrich(D);
+  return D;
+}
+// 單列轉換
+function normRow(type,g,d1904){
+  if(type==='emp'){ const id=toStr(g.id); if(!id) return null; const status=toStr(g.status);
+    return {id,name:toStr(g.name),dept:toStr(g.dept),grade:toStr(g.grade),hire:toDate(g.hire,d1904),type:toStr(g.type),status,active:isActive(status)}; }
+  if(type==='att'){ const id=toStr(g.id); let ym=toYM(g.ym,d1904);
+    if(!ym&&g.year!=null&&g.month!=null){ const y=toNum(g.year), m=toNum(g.month); if(y&&m) ym=`${y}-${String(m).padStart(2,'0')}`; }
+    if(!id||!ym) return null;
+    const late=toNum(g.late)||0, early=toNum(g.early)||0, absent=toNum(g.absent)||0;
+    return {id,ym,year:+ym.slice(0,4),month:+ym.slice(5),dept:toStr(g.dept),days:toNum(g.days)||0,ot:toNum(g.ot)||0,late,early,absent,abn:late+early+absent,abnFile:toNum(g.abnTotal)}; }
+  if(type==='perf'){ const id=toStr(g.id); const yq=toYQ(g.yq); if(!id||!yq) return null;
+    const target=toNum(g.target), actual=toNum(g.actual), rf=toRate(g.rate);
+    const calc= target? actual/target : null;
+    let rate, rateMismatch=false;
+    if(calc!=null&&actual!=null){ rate=calc; if(rf!=null&&Math.abs(rf-calc)<=0.0051) rate=rf; else if(rf!=null) rateMismatch=true; }   // 一致則沿用達成率欄
+    else rate=rf;
+    return {id,yq,year:+yq.slice(0,4),q:+yq.slice(-1),dept:toStr(g.dept),grade:toStr(g.grade),score:toNum(g.score),target,actual,rate,rateMismatch}; }
+  if(type==='hc'){ const y=toNum(g.year), dept=toStr(g.dept); if(!y||!dept) return null;
+    return {year:Math.round(y),dept,approved:toNum(g.approved)||0,base:toNum(g.base),diff:toNum(g.diff),src:toStr(g.src)}; }
+}
+// 建立員工資訊索引、部門順序、期間清單與健檢數字
+function enrich(D){
+  const info=new Map();
+  if(D.emp) for(const e of D.emp) if(!info.has(e.id)) info.set(e.id,{name:e.name,dept:e.dept,grade:e.grade,type:e.type,status:e.status,active:e.active});
+  if(D.perf) for(const p of [...D.perf].sort((a,b)=>a.yq<b.yq?-1:1)){ const x=info.get(p.id); if(!x) info.set(p.id,{name:'',dept:p.dept,grade:p.grade,type:'',fromPerf:true}); else if(x.fromPerf&&p.grade) x.grade=p.grade; }
+  if(D.att) for(const a of D.att){ if(!info.has(a.id)) info.set(a.id,{name:'',dept:a.dept,grade:'',type:'',fromAtt:true}); }
+  D.info=info;
+  const order=[]; const push=d=>{ if(d&&!order.includes(d)) order.push(d); };
+  (D.hc||[]).forEach(r=>push(r.dept)); (D.emp||[]).forEach(r=>push(r.dept)); (D.att||[]).forEach(r=>push(r.dept)); (D.perf||[]).forEach(r=>push(r.dept));
+  D.depts=order;
+  D.deptColor={}; order.forEach((d,i)=>D.deptColor[d]= i<8? `var(--c${i+1})` : 'var(--cother)');
+  D.years=uniq([...(D.att||[]).map(r=>r.year),...(D.perf||[]).map(r=>r.year),...(D.hc||[]).map(r=>r.year)]).sort();
+  D.months=uniq((D.att||[]).map(r=>r.ym)).sort();
+  D.quarters=uniq((D.perf||[]).map(r=>r.yq)).sort();
+  D.grades=uniq([...(D.emp||[]).map(r=>r.grade),...(D.perf||[]).map(r=>r.grade)].filter(Boolean));
+  const gOrder=['專員','資深專員','組長','副理','經理','協理','處長','總監'];
+  D.grades.sort((a,b)=>{const ia=gOrder.indexOf(a),ib=gOrder.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
+  D.types=uniq((D.emp||[]).map(r=>r.type).filter(Boolean));
+  D.hcYears=uniq((D.hc||[]).map(r=>r.year)).sort();
+  D.latestHcYear=D.hcYears.length? D.hcYears[D.hcYears.length-1] : null;
+  // 健檢：重複列、無法對應主檔、合計／比率不一致
+  const H=D.health; const empIds=D.emp? new Set(D.emp.map(e=>e.id)) : null;
+  const dupCount=(arr,key)=>{ const s=new Set(); let d=0; for(const r of arr){ const k=key(r); if(s.has(k)) d++; else s.add(k);} return d; };
+  if(D.emp){ H.emp.dup=dupCount(D.emp,r=>r.id); const hs=D.emp.map(e=>e.hire).filter(Boolean).sort((a,b)=>a-b); H.emp.period= hs.length? `到職 ${ymd(hs[0])} ～ ${ymd(hs[hs.length-1])}`:'—'; H.emp.extra=`在職 ${f0(D.emp.filter(e=>e.active).length)} 人`; }
+  if(D.att){ H.att.dup=dupCount(D.att,r=>r.id+'|'+r.ym); H.att.period=`${D.months[0]} ～ ${D.months[D.months.length-1]}（${D.months.length} 個月${contiguous(D.months)?'':'，不連續'}）`;
+    H.att.unmatched= empIds? uniq(D.att.map(r=>r.id)).filter(id=>!empIds.has(id)).length : null;
+    H.att.abnMismatch=D.att.filter(r=>r.abnFile!=null&&Math.abs(r.abnFile-r.abn)>1e-9).length; }
+  if(D.perf){ H.perf.dup=dupCount(D.perf,r=>r.id+'|'+r.yq); H.perf.period=`${D.quarters[0]} ～ ${D.quarters[D.quarters.length-1]}（${D.quarters.length} 季）`;
+    H.perf.unmatched= empIds? uniq(D.perf.map(r=>r.id)).filter(id=>!empIds.has(id)).length : null;
+    H.perf.rateMismatch=D.perf.filter(r=>r.rateMismatch).length; }
+  if(D.hc){ H.hc.dup=dupCount(D.hc,r=>r.year+'|'+r.dept); H.hc.period=D.hcYears.join('、')+' 年度';
+    // 主檔在職 vs 基準在職人數（最新年度）
+    H.hc.baseDiff=[];
+    if(D.emp){ const act=countActive(D); for(const r of D.hc.filter(r=>r.year===D.latestHcYear)){ const a=act[r.dept]||0; if(r.base!=null&&r.base!==a) H.hc.baseDiff.push(`${r.dept}：主檔在職 ${a}、基準 ${r.base}`);} } }
+}
+function contiguous(months){ for(let i=1;i<months.length;i++){ if(ymIdx(months[i])-ymIdx(months[i-1])!==1) return false;} return true; }
+const ymIdx=ym=>(+ym.slice(0,4))*12+(+ym.slice(5))-1;
+function countActive(D, deptPass=()=>true){ const c={}; for(const e of D.emp) if(e.active&&deptPass(e.dept)) c[e.dept]=(c[e.dept]||0)+1; return c; }
+
+/* =========================================================
+ * 3. compute(filters)：依篩選條件重算所有指標（與繪圖分離）
+ * ========================================================= */
+function emptyFilters(){ return {years:new Set(),ymFrom:null,ymTo:null,depts:new Set(),grades:new Set(),type:'',monthSet:null,qSet:null}; }
+const qOfYM=ym=>ym? `${ym.slice(0,4)}-Q${Math.ceil(+ym.slice(5)/3)}` : null;
+function gradeOf(id,rowGrade){ return rowGrade || (DATA.info.get(id)||{}).grade || ''; }
+function typeOf(id){ return (DATA.info.get(id)||{}).type || ''; }
+function passCommon(f,dept,id,grade){
+  if(f.depts.size&&!f.depts.has(dept)) return false;
+  if(f.grades.size&&!f.grades.has(gradeOf(id,grade))) return false;
+  if(f.type&&typeOf(id)!==f.type) return false;
+  return true;
+}
+function passAtt(r,f){ if(f.years.size&&!f.years.has(r.year)) return false; if(f.ymFrom&&r.ym<f.ymFrom) return false; if(f.ymTo&&r.ym>f.ymTo) return false;
+  if(f.monthSet&&!f.monthSet.has(r.month)) return false; return passCommon(f,r.dept,r.id); }
+function passPerf(r,f){ if(f.years.size&&!f.years.has(r.year)) return false; if(f.ymFrom&&r.yq<qOfYM(f.ymFrom)) return false; if(f.ymTo&&r.yq>qOfYM(f.ymTo)) return false;
+  if(f.qSet&&!f.qSet.has(r.q)) return false; return passCommon(f,r.dept,r.id,r.grade); }
+
+// 核心計算：回傳部門層級與全公司指標（KPI 比較期也重複呼叫此函式）
+function core(f){
+  const D=DATA, R={f};
+  const deptOk=d=>!f.depts.size||f.depts.has(d);
+  /* --- 編制 --- */
+  if(D.hc){
+    const ys=D.hcYears.filter(y=>!f.years.size||f.years.has(y));
+    R.hcYear= ys.length? ys[ys.length-1] : null;
+    R.hcMulti= f.years.size>1 && ys.length>1;
+    if(R.hcYear!=null){
+      const useEmp= !!D.emp && R.hcYear===D.latestHcYear;
+      const act= useEmp? countActive(D,deptOk) : null;
+      const rows=D.hc.filter(r=>r.year===R.hcYear&&deptOk(r.dept)).map(r=>{
+        const actual= useEmp? (act[r.dept]||0) : (r.base??0);
+        return {dept:r.dept,approved:r.approved,actual,base:r.base,gap:r.approved-actual,rate:r.approved?actual/r.approved:null,
+          src: useEmp?'員工主檔（在職）':'基準在職人數', baseDiff: useEmp&&r.base!=null&&r.base!==actual};
+      });
+      R.hc=rows; R.hcUseEmp=useEmp;
+      R.hcTot={approved:sum(rows,r=>r.approved),actual:sum(rows,r=>r.actual)}; R.hcTot.gap=R.hcTot.approved-R.hcTot.actual; R.hcTot.rate=R.hcTot.approved?R.hcTot.actual/R.hcTot.approved:null;
+    }
+  }
+  /* --- 出勤 --- */
+  if(D.att){
+    const rows=D.att.filter(r=>passAtt(r,f)); R.att=rows;
+    const agg=a=>{ const o={n:a.length,ot:sum(a,r=>r.ot),days:sum(a,r=>r.days),late:sum(a,r=>r.late),early:sum(a,r=>r.early),absent:sum(a,r=>r.absent),emps:new Set(a.map(r=>r.id)).size};
+      o.abn=o.late+o.early+o.absent; o.avgOT=o.n?o.ot/o.n:null; o.abnRate=o.days?o.abn/o.days*100:null; return o; };
+    R.attTot=agg(rows); R.attDept=new Map(); for(const [d,a] of groupBy(rows,r=>r.dept)) R.attDept.set(d,agg(a));
+    R.months=uniq(rows.map(r=>r.ym)).sort();
+    R.attDM=new Map(); for(const [k,a] of groupBy(rows,r=>r.dept+'|'+r.ym)) R.attDM.set(k,agg(a));
+    R.attM=new Map(); for(const [k,a] of groupBy(rows,r=>r.ym)) R.attM.set(k,agg(a));
+    R.agg=agg;
+  }
+  /* --- 績效 --- */
+  if(D.perf){
+    const rows=D.perf.filter(r=>passPerf(r,f)); R.perf=rows;
+    const agg=a=>{ const sc=a.filter(r=>r.score!=null), rt=a.filter(r=>r.rate!=null);
+      return {n:a.length,ns:sc.length,nr:rt.length,scoreSum:sum(sc,r=>r.score),rateSum:sum(rt,r=>r.rate),avgScore:sc.length?sum(sc,r=>r.score)/sc.length:null,avgRate:rt.length?sum(rt,r=>r.rate)/rt.length:null,below90:rt.filter(r=>r.rate<0.9).length,emps:new Set(a.map(r=>r.id)).size}; };
+    R.perfTot=agg(rows); R.perfDept=new Map(); for(const [d,a] of groupBy(rows,r=>r.dept)) R.perfDept.set(d,agg(a));
+    R.quarters=uniq(rows.map(r=>r.yq)).sort();
+    R.perfDQ=new Map(); for(const [k,a] of groupBy(rows,r=>r.dept+'|'+r.yq)) R.perfDQ.set(k,agg(a));
+    R.perfGD=new Map(); for(const [k,a] of groupBy(rows,r=>gradeOf(r.id,r.grade)+'|'+r.dept)) R.perfGD.set(k,agg(a));
+    R.perfQ=new Map(); for(const [k,a] of groupBy(rows,r=>r.yq)) R.perfQ.set(k,agg(a));
+    R.pagg=agg;
+  }
+  /* --- 部門清單 --- */
+  R.depts=D.depts.filter(d=>deptOk(d)&&((R.hc&&R.hc.some(r=>r.dept===d))||(R.attDept&&R.attDept.has(d))||(R.perfDept&&R.perfDept.has(d))));
+  scoreAll(R);
+  return R;
+}
+// 人力效能綜合評分（min-max 標準化 + 加權）與診斷標籤
+function scoreAll(R){
+  const co={gapRate: R.hcTot&&R.hcTot.approved? R.hcTot.gap/R.hcTot.approved : null, ot:R.attTot?R.attTot.avgOT:null, abnRate:R.attTot?R.attTot.abnRate:null, ach:R.perfTot?R.perfTot.avgRate:null};
+  co.miss= co.ach!=null? 1-co.ach : null; R.co=co;
+  const rows=R.depts.map(d=>{ const h=R.hc&&R.hc.find(r=>r.dept===d), a=R.attDept&&R.attDept.get(d), p=R.perfDept&&R.perfDept.get(d);
+    const o={dept:d,gapRate:h&&h.approved?h.gap/h.approved:null,gap:h?h.gap:null,approved:h?h.approved:null,actual:h?h.actual:null,ot:a?a.avgOT:null,abnRate:a?a.abnRate:null,ach:p?p.avgRate:null,heads:a?a.emps:(p?p.emps:(h?h.actual:0))};
+    o.miss=o.ach!=null?1-o.ach:null; return o; });
+  const keys=[['gap','gapRate'],['ot','ot'],['abn','abnRate'],['ach','miss']];
+  const tw=sum(Object.values(W))||1;
+  const rng={}; for(const [,k] of keys){ const vs=rows.map(r=>r[k]).filter(v=>v!=null); rng[k]= vs.length? [Math.min(...vs),Math.max(...vs)] : null; }
+  R.wAvail={}; for(const [w,k] of keys) R.wAvail[w]=!!rng[k];
+  for(const r of rows){ let s=0, ws=0; r.sub={};
+    for(const [w,k] of keys){ const g=rng[k]; if(!g||r[k]==null){ r.sub[w]=null; continue; }
+      const z= g[1]>g[0]? (r[k]-g[0])/(g[1]-g[0])*100 : 0; r.sub[w]=z; s+=z*W[w]/tw; ws+=W[w]/tw; }
+    r.score= ws>0? s/ws : null;
+    // 診斷標籤
+    r.tags=[];
+    const hi=(v,c)=>v!=null&&c!=null&&v>c, lo=(v,c)=>v!=null&&c!=null&&v<c;
+    if(hi(r.gapRate,co.gapRate)&&hi(r.ot,co.ot)) r.tags.push(['缺人硬撐','crit']);
+    if(hi(r.ot,co.ot)&&r.ach!=null&&r.ach<0.95) r.tags.push(['效能警訊','crit']);
+    if(r.abnRate!=null&&co.abnRate!=null&&r.abnRate>co.abnRate*1.5) r.tags.push(['紀律議題','warn']);
+    const lows=[lo(r.gapRate,co.gapRate)||(r.gapRate!=null&&co.gapRate!=null&&r.gapRate<=0&&co.gapRate<=0),lo(r.ot,co.ot),lo(r.abnRate,co.abnRate),lo(r.miss,co.miss)];
+    if(lows.every(Boolean)) r.tags.push(['健康','good']);
+  }
+  const ranked=rows.filter(r=>r.score!=null).sort((a,b)=>b.score-a.score);
+  ranked.forEach((r,i)=>{ r.rank=i+1; r.priority= i<2 || r.score>=70; });
+  R.scores=ranked; R.priority=ranked.filter(r=>r.priority);
+}
+// 對外：主計算 + KPI 比較期（最新年度 vs 前一年度同期）+ 迷你趨勢
+function compute(f){
+  const R=core(f), D=DATA;
+  const yrs=uniq([...(R.att||[]).map(r=>r.year),...(R.perf||[]).map(r=>r.year), R.hcYear].filter(y=>y!=null)).sort();
+  const Y=yrs[yrs.length-1];
+  R.cmp=null;
+  if(Y!=null){
+    const cf={...f,years:new Set([Y])}; const cur=core(cf);
+    const pf={...f,years:new Set([Y-1]),ymFrom:null,ymTo:null,
+      monthSet: cur.att&&cur.att.length? new Set(cur.att.map(r=>r.month)) : null,
+      qSet: cur.perf&&cur.perf.length? new Set(cur.perf.map(r=>r.q)) : null};
+    const prev=core(pf);
+    R.cmp={Y,cur,prev,label:`${Y} 較 ${Y-1} 同期`};
+  }
+  // 年度趨勢（缺口、優先部門數）：只套部門篩選
+  R.byYear=D.years.map(y=>{ const c=core({...f,years:new Set([y]),ymFrom:null,ymTo:null}); return {y,gap:c.hcYear===y&&c.hcTot?c.hcTot.gap:null,pri:c.scores.length?c.priority.length:null}; });
+  return R;
+}
+
+/* =========================================================
+ * 4. SVG 繪圖工具（原生手繪）
+ * ========================================================= */
+const SEQ_L=['#eef5fe','#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'];
+const SEQ_D=['#16202c','#172d47','#1a3f6b','#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7'];
+const isDark=()=>document.documentElement.dataset.theme==='dark';
+function seq(t){ const a=isDark()?SEQ_D:SEQ_L; const i=Math.max(0,Math.min(a.length-1,Math.round(t*(a.length-1)))); const light= isDark()? i>=6 : i<4; return {fill:a[i],ink: light? (isDark()?'#0b0b0b':'#191919') : (isDark()?'#efefef':'#ffffff')}; }
+function niceTicks(max,count=5,min=0){ if(!(max>min)) max=min+1; const span=max-min, raw=span/count, mag=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/mag; const step=(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*mag; const t=[]; for(let v=Math.floor(min/step)*step; v<=max+step*0.999; v+=step){ t.push(+v.toFixed(10)); if(v>=max) break; } return t; }
+function emptyBox(msg){ return `<div class="empty">${esc(msg||'篩選條件下沒有資料。請放寬篩選條件（例如年度、部門或職級）。')}</div>`; }
+function txt(x,y,s,o={}){ return `<text x="${x}" y="${y}"${o.anchor?` text-anchor="${o.anchor}"`:''}${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:''} style="fill:${o.fill||'var(--text2)'};font-size:${o.size||11.5}px${o.weight?';font-weight:'+o.weight:''}"${o.base?` dominant-baseline="${o.base}"`:''}>${esc(s)}</text>`; }
+// 頂部圓角、底部貼齊基線的長條
+function barPath(x,y,w,h,r=4){ if(h<=0||w<=0) return ''; r=Math.min(r,w/2,h); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function legendHtml(items,toggleId){
+  return `<ul class="legend">`+items.map(it=> toggleId
+    ? `<li><button type="button" data-lg="${esc(it.key)}" aria-pressed="${!(HIDDEN[toggleId]&&HIDDEN[toggleId].has(it.key))}"><span class="${it.line?'ln':'sw'}" style="background:${it.color}"></span>${esc(it.name)}</button></li>`
+    : `<li><span class="li"><span class="${it.line?'ln':'sw'}" style="background:${it.color}"></span>${esc(it.name)}</span></li>`).join('')+`</ul>`;
+}
+function measure(el){ return Math.max(280, Math.floor(el.clientWidth||el.parentNode.clientWidth||600)); }
+function register(id,fn){ CHARTS[id]=fn; fn(); }
+function yAxis(ticks,y,ml,W,fmtFn,label,mt,ph){ let s=''; for(const t of ticks){ const yy=y(t); s+=`<line x1="${ml}" x2="${W}" y1="${yy}" y2="${yy}" style="stroke:var(--grid)"/>`+txt(ml-6,yy,fmtFn(t),{anchor:'end',base:'middle'}); }
+  if(label) s+=txt(12,mt+ph/2,label,{anchor:'middle',rot:-90}); return s; }
+function xLabels(cats,cx,base,band,W){ const maxLen=Math.max(...cats.map(c=>String(c).length)); const rot= band < maxLen*7.5+6; let s='';
+  cats.forEach((c,i)=>{ s+= rot? txt(cx(i),base+12,c,{anchor:'end',rot:-40}) : txt(cx(i),base+16,c,{anchor:'middle'}); }); return {s,rot}; }
+
+/* 長條圖（分組或堆疊）*/
+function barChart(el,o){
+  const cats=o.cats; if(!cats.length){ el.innerHTML=emptyBox(o.empty); return; }
+  const W=measure(el), H=o.height||290;
+  const maxLen=Math.max(...cats.map(c=>String(c).length));
+  const ml=o.ml||54, mr=(o.refs&&o.refs.length)?92:14, mt=o.topLabels?24:12;
+  const band0=(W-ml-mr)/cats.length, rot=band0<maxLen*7.5+6, mb=(rot?Math.min(90,maxLen*6+24):30)+(o.xLabel?16:0);
+  const pw=W-ml-mr, ph=H-mt-mb, band=pw/cats.length;
+  const tot=cats.map((_,i)=> o.stack? sum(o.series,s=>s.values[i]) : Math.max(0,...o.series.map(s=>s.values[i]||0)));
+  let max=Math.max(...tot,...(o.refs||[]).map(r=>r.v),0)*1.08; if(o.yMax) max=Math.max(o.yMax,max);
+  const ticks=niceTicks(max,5); max=ticks[ticks.length-1];
+  const y=v=>mt+ph-(v/max)*ph, cx=i=>ml+band*i+band/2;
+  let s=yAxis(ticks,y,ml,W-mr,o.yFmt||f0,o.yLabel,mt,ph);
+  const gw=Math.min(band*0.72, o.stack?56:28*o.series.length+8);
+  cats.forEach((c,i)=>{
+    const x0=cx(i)-gw/2;
+    if(o.stack){ let acc=0; const n=o.series.length; o.series.forEach((se,k)=>{ const v=se.values[i]||0; if(v<=0) return; const y1=y(acc+v), y0=y(acc); const top=k===n-1||o.series.slice(k+1).every(z=>!(z.values[i]>0));
+        s+= top? `<path d="${barPath(x0,y1,gw,y0-y1-(acc>0?0:0))}" style="fill:${se.color};stroke:var(--surface);stroke-width:1.5"/>` : `<rect x="${x0}" y="${y1}" width="${gw}" height="${Math.max(0,y0-y1)}" style="fill:${se.color};stroke:var(--surface);stroke-width:1.5"/>`; acc+=v; });
+      s+=`<rect x="${cx(i)-band/2}" y="${mt}" width="${band}" height="${ph}" fill="transparent"${tipAttr(o.tip(i))}/>`;
+    } else { const n=o.series.length, bw=(gw-(n-1)*2)/n;
+      o.series.forEach((se,k)=>{ const v=se.values[i]; if(v==null) return; const x=x0+k*(bw+2), yy=y(Math.max(0,v));
+        s+=`<path d="${barPath(x,yy,bw,mt+ph-yy)}" style="fill:${se.colors?se.colors[i]:se.color}"/>`;
+        s+=`<rect x="${x-1}" y="${mt}" width="${bw+2}" height="${ph}" fill="transparent"${tipAttr(o.tip(i,k))}/>`; });
+    }
+    if(o.topLabels&&o.topLabels[i]) s+=txt(cx(i),y(tot[i])-6,o.topLabels[i],{anchor:'middle',fill:'var(--text)',size:11.5,weight:600});
+  });
+  for(const r of (o.refs||[])){ const yy=y(r.v); s+=`<line x1="${ml}" x2="${W-mr+4}" y1="${yy}" y2="${yy}" style="stroke:var(--text);stroke-width:1.2;stroke-dasharray:${r.dash||'5 4'}"/>`+txt(W-mr+8,yy,r.label,{base:'middle',fill:'var(--text)',size:11,weight:600});
+    s+=`<rect x="${ml}" y="${yy-5}" width="${pw+mr}" height="10" fill="transparent"${tipAttr(r.tip||r.label)}/>`; }
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" style="stroke:var(--axis)"/>`;
+  s+=xLabels(cats,cx,mt+ph,band,W).s;
+  if(o.xLabel) s+=txt(ml+pw/2,H-4,o.xLabel,{anchor:'middle'});
+  el.innerHTML=(o.legend!==false&&o.series.length>1?legendHtml(o.series.map(se=>({name:se.name,color:se.color}))):'')+`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">${s}</svg>`;
+}
+/* 橫條排序圖（狀態色＋文字）*/
+function hbarChart(el,o){
+  const rows=o.rows; if(!rows.length){ el.innerHTML=emptyBox(); return; }
+  const W=measure(el), rh=30, ml=o.ml||72, mr=118, mt=8, mb=28, H=mt+rows.length*rh+mb, pw=W-ml-mr;
+  const max=o.max||Math.max(...rows.map(r=>r.value))*1.05||1, x=v=>ml+Math.max(0,Math.min(v,max))/max*pw;
+  let s='';
+  const ticks=niceTicks(max,4); for(const t of ticks){ if(t>max) break; s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${mt}" y2="${mt+rows.length*rh}" style="stroke:var(--grid)"/>`+txt(x(t),H-10,(o.tickFmt||f0)(t),{anchor:'middle'}); }
+  rows.forEach((r,i)=>{ const yy=mt+i*rh+6, h=rh-12, w=x(r.value)-ml;
+    s+=txt(ml-8,yy+h/2,r.label,{anchor:'end',base:'middle',fill:'var(--text)',size:12.5});
+    s+=`<path d="M${ml},${yy}H${ml+Math.max(0,w-4)}Q${ml+w},${yy} ${ml+w},${yy+Math.min(4,h/2)}V${yy+h-Math.min(4,h/2)}Q${ml+w},${yy+h} ${ml+Math.max(0,w-4)},${yy+h}H${ml}Z" style="fill:var(--${r.status==='crit'?'crit':r.status==='warn'?'warn':'good'})"/>`;
+    const ic={crit:'■ 警示',warn:'▲ 注意',good:'● 正常'}[r.status]||'';
+    s+=txt(ml+w+6,yy+h/2,`${r.text}  ${ic}`,{base:'middle',fill:'var(--text)',size:12,weight:600});
+    s+=`<rect x="0" y="${mt+i*rh}" width="${W}" height="${rh}" fill="transparent"${tipAttr(r.tip)}/>`; });
+  for(const t of (o.marks||[])){ const xx=x(t.v); s+=`<line x1="${xx}" x2="${xx}" y1="${mt-4}" y2="${mt+rows.length*rh}" style="stroke:var(--text);stroke-dasharray:4 3;stroke-width:1.1"/>`; }
+  s+=`<line x1="${ml}" x2="${ml}" y1="${mt}" y2="${mt+rows.length*rh}" style="stroke:var(--axis)"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">${s}</svg>`;
+}
+/* 折線圖（類別軸；圖例可開關；十字準線 tooltip）*/
+function lineChart(el,o){
+  const cats=o.cats; if(!cats.length||!o.series.length){ el.innerHTML=emptyBox(); return; }
+  const hid=HIDDEN[o.id] ||= new Set(); const vis=o.series.filter(s=>!hid.has(s.key));
+  const W=measure(el), H=o.height||290, ml=54, mr=16, mt=12;
+  const maxLen=Math.max(...cats.map(c=>String(c).length)); const band0=(W-ml-mr)/cats.length; const rot=band0<maxLen*7.5+6; const mb=(rot?Math.min(90,maxLen*6+24):30)+(o.xLabel?16:0);
+  const pw=W-ml-mr, ph=H-mt-mb, band=pw/cats.length;
+  const all=vis.flatMap(s=>s.values).filter(v=>v!=null).concat(o.refs?o.refs.map(r=>r.v):[]);
+  let lo=o.yMin!=null?o.yMin:0, hi=all.length?Math.max(...all):1; if(o.yMin==null&&o.fitMin&&all.length){ const mn=Math.min(...all); lo=Math.max(0,mn-(hi-mn)*0.3); }
+  const ticks=niceTicks(hi*1.05,5,lo); lo=ticks[0]; const max=ticks[ticks.length-1];
+  const y=v=>mt+ph-(v-lo)/(max-lo)*ph, cx=i=>ml+band*i+band/2;
+  let s=yAxis(ticks,y,ml,W-mr,o.yFmt||f1,o.yLabel,mt,ph);
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" style="stroke:var(--axis)"/>`;
+  for(const r of (o.refs||[])){ const yy=y(r.v); s+=`<line x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}" style="stroke:var(--text);stroke-dasharray:5 4"/>`+txt(W-mr,yy-5,r.label,{anchor:'end',fill:'var(--text)',weight:600}); }
+  s+=`<line class="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ph}" style="stroke:var(--axis);stroke-width:1;display:none"/>`;
+  for(const se of vis){ let d='', pen=false; se.values.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?'L':'M')+cx(i)+','+y(v); pen=true; });
+    s+=`<path d="${d}" style="fill:none;stroke:${se.color};stroke-width:2;stroke-linejoin:round"/>`;
+    se.values.forEach((v,i)=>{ if(v!=null) s+=`<circle cx="${cx(i)}" cy="${y(v)}" r="4" style="fill:${se.color};stroke:var(--surface);stroke-width:2"/>`; }); }
+  cats.forEach((c,i)=>{ s+=`<rect x="${cx(i)-band/2}" y="${mt}" width="${band}" height="${ph}" fill="transparent" data-xh="${cx(i)}"${tipAttr(o.tip(i,vis))}/>`; });
+  s+=xLabels(cats,cx,mt+ph,band,W).s; if(o.xLabel) s+=txt(ml+pw/2,H-4,o.xLabel,{anchor:'middle'});
+  el.innerHTML=legendHtml(o.series.map(se=>({key:se.key,name:se.name,color:se.color,line:true})),o.id)+`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">${s}</svg>`;
+  el.querySelector('.legend').onclick=e=>{ const b=e.target.closest('[data-lg]'); if(!b) return; const k=b.dataset.lg; hid.has(k)?hid.delete(k):hid.add(k); CHARTS[o.id](); };
+}
+/* 熱力圖（單一色相 淺→深）*/
+function heatmap(el,o){
+  const R=o.rows, C=o.cols; if(!R.length||!C.length){ el.innerHTML=emptyBox(); return; }
+  const vals=[]; R.forEach((r,i)=>C.forEach((c,j)=>{ const v=o.get(i,j); if(v!=null) vals.push(v); })); if(!vals.length){ el.innerHTML=emptyBox(); return; }
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  const W=measure(el), ml=o.ml||70, maxLen=Math.max(...C.map(c=>String(c).length));
+  const cw=(W-ml-6)/C.length, rot=cw<maxLen*7.5+4, mt=rot?Math.min(70,maxLen*6+14):22, ch=o.cellH||28, H=mt+R.length*ch+40;
+  let s='';
+  C.forEach((c,j)=>{ const x=ml+cw*j+cw/2; s+= rot? txt(x+3,mt-6,c,{rot:-40}) : txt(x,mt-7,c,{anchor:'middle'}); });
+  R.forEach((r,i)=>{ s+=txt(ml-8,mt+i*ch+ch/2,r,{anchor:'end',base:'middle',fill:'var(--text)',size:12.5});
+    C.forEach((c,j)=>{ const v=o.get(i,j), x=ml+cw*j, yy=mt+i*ch;
+      if(v==null){ s+=`<rect x="${x+1}" y="${yy+1}" width="${cw-2}" height="${ch-2}" rx="3" style="fill:var(--surface2);stroke:var(--grid)"/>`; return; }
+      const t=mx>mn?(v-mn)/(mx-mn):0.5, col=seq(t);
+      s+=`<rect x="${x+1}" y="${yy+1}" width="${cw-2}" height="${ch-2}" rx="3" style="fill:${col.fill}"${tipAttr(o.tip(i,j))}/>`;
+      if(cw>=34) s+=`<text x="${x+cw/2}" y="${yy+ch/2}" text-anchor="middle" dominant-baseline="middle" style="fill:${col.ink};font-size:11px;pointer-events:none">${esc(o.fmt(v))}</text>`; }); });
+  // 色階圖例
+  const lw=Math.min(220,W-ml-20), ly=mt+R.length*ch+16; const st=isDark()?SEQ_D:SEQ_L;
+  st.forEach((c,k)=>{ s+=`<rect x="${ml+k*lw/st.length}" y="${ly}" width="${lw/st.length}" height="10" style="fill:${c}"/>`; });
+  s+=txt(ml-6,ly+9,o.fmt(mn),{anchor:'end'})+txt(ml+lw+6,ly+9,o.fmt(mx)+(o.unit?' '+o.unit:''));
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">${s}</svg>`;
+}
+/* 散佈圖（點大小＝人數）*/
+function scatter(el,o){
+  const P=o.points; if(!P.length){ el.innerHTML=emptyBox(); return; }
+  const W=measure(el), H=o.height||320, ml=58, mr=24, mt=16, mb=44, pw=W-ml-mr, ph=H-mt-mb;
+  const xs=P.map(p=>p.x).concat(o.refX??[]), ys=P.map(p=>p.y).concat(o.refY??[]);
+  const pad=(a,b)=>{ const d=(b-a)||Math.abs(a)*0.1||1; return [a-d*0.18,b+d*0.18]; };
+  let [x0,x1]=pad(Math.min(...xs),Math.max(...xs)), [y0,y1]=pad(Math.min(...ys),Math.max(...ys)); x0=Math.max(0,x0);
+  const xt=niceTicks(x1,5,x0), yt=niceTicks(y1,5,y0); x0=xt[0]; x1=xt[xt.length-1]; y0=yt[0]; y1=yt[yt.length-1];
+  const X=v=>ml+(v-x0)/(x1-x0)*pw, Y=v=>mt+ph-(v-y0)/(y1-y0)*ph;
+  let s='';
+  if(o.refX!=null&&o.refY!=null){ s+=`<rect x="${X(o.refX)}" y="${Y(o.refY)}" width="${ml+pw-X(o.refX)}" height="${mt+ph-Y(o.refY)}" style="fill:var(--critBg);opacity:.8"/>`+txt(ml+pw-6,mt+ph-8,o.quadLabel||'',{anchor:'end',fill:'var(--critT)',weight:600}); }
+  for(const t of yt){ s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--grid)"/>`+txt(ml-6,Y(t),(o.yFmt||f1)(t),{anchor:'end',base:'middle'}); }
+  for(const t of xt){ s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+ph}" style="stroke:var(--grid)"/>`+txt(X(t),mt+ph+16,(o.xFmt||f1)(t),{anchor:'middle'}); }
+  if(o.refX!=null) s+=`<line x1="${X(o.refX)}" x2="${X(o.refX)}" y1="${mt}" y2="${mt+ph}" style="stroke:var(--text);stroke-dasharray:5 4"/>`+txt(X(o.refX)+4,mt+10,o.refXLabel||'',{fill:'var(--text)'});
+  if(o.refY!=null) s+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(o.refY)}" y2="${Y(o.refY)}" style="stroke:var(--text);stroke-dasharray:5 4"/>`+txt(ml+pw-4,Y(o.refY)-5,o.refYLabel||'',{anchor:'end',fill:'var(--text)'});
+  s+=txt(ml+pw/2,H-6,o.xLabel,{anchor:'middle'})+txt(14,mt+ph/2,o.yLabel,{anchor:'middle',rot:-90});
+  const maxN=Math.max(...P.map(p=>p.n||1));
+  [...P].sort((a,b)=>b.n-a.n).forEach(p=>{ const r=7+Math.sqrt((p.n||1)/maxN)*15;
+    s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r}" style="fill:${p.color};fill-opacity:.85;stroke:var(--surface);stroke-width:2"${tipAttr(p.tip)}/>`;
+    s+=txt(X(p.x),Y(p.y)-r-4,p.label,{anchor:'middle',fill:'var(--text)',size:12,weight:600}); });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'')}">${s}</svg>`;
+}
+/* 雷達圖（4 個分項，0–100）*/
+function radar(el,o){
+  if(!o.series.length){ el.innerHTML=emptyBox('請勾選至少一個部門。'); return; }
+  const W=measure(el), S=Math.min(W,400), H=S, cx=W/2, cy=H/2+4, R=S/2-58, n=o.axes.length;
+  const pt=(i,v)=>{ const a=-Math.PI/2+i*2*Math.PI/n; return [cx+Math.cos(a)*R*v/100, cy+Math.sin(a)*R*v/100]; };
+  let s='';
+  for(const lv of [25,50,75,100]){ s+=`<polygon points="${o.axes.map((_,i)=>pt(i,lv).join(',')).join(' ')}" style="fill:none;stroke:var(--grid)"/>`; }
+  o.axes.forEach((a,i)=>{ const [x,y]=pt(i,100), [lx,ly]=pt(i,122); s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" style="stroke:var(--grid)"/>`+txt(lx,ly,a,{anchor:Math.abs(lx-cx)<5?'middle':lx>cx?'start':'end',base:'middle',fill:'var(--text)',size:12}); });
+  s+=txt(cx+3,cy-R/2,'50',{size:10})+txt(cx+3,cy-R,'100',{size:10});
+  for(const se of o.series){ const pts=se.values.map((v,i)=>pt(i,v??0));
+    s+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" style="fill:${se.color};fill-opacity:.12;stroke:${se.color};stroke-width:2"/>`;
+    pts.forEach((p,i)=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" style="fill:${se.color};stroke:var(--surface);stroke-width:2"${tipAttr(se.tips[i])}/>`; }); }
+  el.innerHTML=legendHtml(o.series.map(se=>({name:se.name,color:se.color})))+`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="雷達圖">${s}</svg>`;
+}
+/* 迷你趨勢線 */
+function sparkline(vals,labels,fmtFn){
+  const v=vals.map((x,i)=>({x,i,l:labels[i]})).filter(p=>p.x!=null); if(v.length<2) return `<div class="spark muted small">${v.length?'僅一期資料':'—'}</div>`;
+  const W=200,H=30, mn=Math.min(...v.map(p=>p.x)), mx=Math.max(...v.map(p=>p.x)), X=i=>4+i/(vals.length-1)*(W-8), Y=x=>mx>mn? H-4-(x-mn)/(mx-mn)*(H-8) : H/2;
+  const d=v.map((p,k)=>(k?'L':'M')+X(p.i)+','+Y(p.x)).join(''); const last=v[v.length-1];
+  const tip=v.map(p=>`<div class="row"><span>${esc(p.l)}</span><b>${esc(fmtFn(p.x))}</b></div>`).join('');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:30px"${tipAttr('<b>趨勢</b>'+tip)}><path d="${d}" style="fill:none;stroke:var(--accent);stroke-width:2" vector-effect="non-scaling-stroke"/><circle cx="${X(last.i)}" cy="${Y(last.x)}" r="3" style="fill:var(--accent)"/></svg>`;
+}
+
+/* ---------- tooltip（事件委派）---------- */
+const tipEl=$('#tip');
+function placeTip(e){ const pad=14, r=tipEl.getBoundingClientRect(); let x=e.clientX+pad, y=e.clientY+pad; if(x+r.width>innerWidth-6) x=e.clientX-r.width-pad; if(y+r.height>innerHeight-6) y=e.clientY-r.height-pad; tipEl.style.left=Math.max(4,x)+'px'; tipEl.style.top=Math.max(4,y)+'px'; }
+document.addEventListener('mouseover',e=>{ const t=e.target.closest&&e.target.closest('[data-tip]');
+  $$('.xh').forEach(l=>l.style.display='none');
+  if(!t){ tipEl.style.display='none'; return; }
+  tipEl.innerHTML=t.getAttribute('data-tip'); tipEl.style.display='block'; placeTip(e);
+  if(t.dataset.xh){ const l=t.ownerSVGElement&&t.ownerSVGElement.querySelector('.xh'); if(l){ l.setAttribute('x1',t.dataset.xh); l.setAttribute('x2',t.dataset.xh); l.style.display=''; } } });
+document.addEventListener('mousemove',e=>{ if(tipEl.style.display==='block') placeTip(e); });
+document.addEventListener('scroll',()=>{ tipEl.style.display='none'; },true);
+const tipRow=(label,val,color)=>`<div class="row"><span>${color?`<i style="background:${color}"></i>`:''}${esc(label)}</span><b>${esc(val)}</b></div>`;
+const tipF=s=>`<div class="f">${s}</div>`;
+
+/* =========================================================
+ * 5. 明細彈窗：排序、搜尋、匯出 CSV、ESC/背景關閉、焦點鎖定
+ * ========================================================= */
+function openModal(title, build){
+  const prevFocus=document.activeElement;
+  const back=document.createElement('div'); back.className='modal-back';
+  back.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdlT"><div class="modal-head"><h2 id="mdlT">${esc(title)}</h2><input type="search" class="msearch" placeholder="關鍵字搜尋（所有表格）" aria-label="關鍵字搜尋"><button type="button" class="btn mclose" aria-label="關閉明細">✕ 關閉</button></div><div class="modal-body"></div></div>`;
+  document.body.appendChild(back); document.body.classList.add('noscroll'); tipEl.style.display='none';
+  const ctx={q:'',tables:[],body:$('.modal-body',back)};
+  const close=()=>{ document.removeEventListener('keydown',onKey,true); back.remove(); document.body.classList.remove('noscroll'); if(prevFocus&&prevFocus.focus) prevFocus.focus(); };
+  $('.mclose',back).onclick=close;
+  back.addEventListener('mousedown',e=>{ if(e.target===back) close(); });
+  // 於 document 層攔截按鍵：ESC 關閉、Tab 焦點鎖定（焦點若掉出彈窗也拉回）
+  const onKey=e=>{
+    if(e.key==='Escape'){ e.preventDefault(); close(); return; }
+    if(e.key==='Tab'){ if(!back.contains(document.activeElement)){ e.preventDefault(); $('.msearch',back).focus(); return; } const fs=$$('button,input,select,[tabindex]:not([tabindex="-1"]),a[href]',back).filter(x=>!x.disabled&&x.offsetParent!==null); if(!fs.length) return;
+      const first=fs[0], last=fs[fs.length-1];
+      if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); } else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); } } };
+  document.addEventListener('keydown',onKey,true);
+  $('.msearch',back).oninput=e=>{ ctx.q=e.target.value.trim().toLowerCase(); ctx.tables.forEach(t=>t.render()); };
+  build(ctx);
+  $('.msearch',back).focus();
+}
+// 表格元件：spec={title, columns:[{k,label,num,d,fmt,html}], rows:Array|fn, file, sortK, sortDir, controls}
+function mTable(ctx, spec){
+  const box=document.createElement('div'); box.className='mt'; ctx.body.appendChild(box);
+  box.innerHTML=`<div class="mth"><h3>${esc(spec.title)}</h3>${spec.controls||''}<button type="button" class="btn sm exp">⬇ 匯出 CSV</button></div><div class="tscroll"></div><div class="small muted cnt"></div>`;
+  const t={sortK:spec.sortK, sortDir:spec.sortDir||-1, view:[]};
+  const disp=(c,r)=> c.fmt? c.fmt(r[c.k],r) : c.num? fmt(r[c.k],c.d??0) : (r[c.k]??'');
+  t.render=()=>{
+    let rows=(typeof spec.rows==='function'? spec.rows(box) : spec.rows).slice();
+    if(ctx.q) rows=rows.filter(r=>spec.columns.some(c=>String(disp(c,r)).toLowerCase().includes(ctx.q)));
+    if(t.sortK){ const c=spec.columns.find(c=>c.k===t.sortK); rows.sort((a,b)=>{ let x=a[t.sortK], y=b[t.sortK]; if(x==null) return 1; if(y==null) return -1; return (typeof x==='number'&&typeof y==='number'? x-y : String(x).localeCompare(String(y),'zh-Hant'))*t.sortDir; }); }
+    t.view=rows;
+    const th=spec.columns.map(c=>`<th class="${c.num?'r':''}" aria-sort="${t.sortK===c.k?(t.sortDir>0?'ascending':'descending'):'none'}"><button type="button" data-k="${esc(c.k)}">${esc(c.label)}</button></th>`).join('');
+    const tb=rows.map(r=>`<tr class="${spec.rowClass?spec.rowClass(r):''}">`+spec.columns.map(c=>`<td class="${c.num?'r':''}">${c.html?c.html(r[c.k],r):esc(disp(c,r))}</td>`).join('')+'</tr>').join('');
+    $('.tscroll',box).innerHTML=`<table class="dt"><thead><tr>${th}</tr></thead><tbody>${tb||`<tr><td colspan="${spec.columns.length}" class="muted">沒有符合的資料</td></tr>`}</tbody></table>`;
+    $('.cnt',box).textContent=`共 ${f0(rows.length)} 筆`;
+  };
+  box.addEventListener('click',e=>{ const b=e.target.closest('th button'); if(!b) return; const k=b.dataset.k; if(t.sortK===k) t.sortDir*=-1; else { t.sortK=k; t.sortDir=1; } t.render(); box.querySelector(`th button[data-k="${CSS.escape(k)}"]`).focus(); });
+  box.addEventListener('change',e=>{ if(e.target.matches('select')) t.render(); });
+  $('.exp',box).onclick=()=>{ const lines=[spec.columns.map(c=>c.label)].concat(t.view.map(r=>spec.columns.map(c=>{ const v=c.csv?c.csv(r[c.k],r):disp(c,r); return v; })));
+    const csv='﻿'+lines.map(l=>l.map(v=>{ v=String(v??''); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=(spec.file||spec.title)+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); };
+  ctx.tables.push(t); t.render(); return t;
+}
+const stCol=(k='status',label='狀態')=>({k,label,html:v=>stBadge(v),fmt:v=>({good:'正常',warn:'注意',crit:'警示'}[v]||'')});
+
+/* =========================================================
+ * 6. render*()：畫面輸出
+ * ========================================================= */
+function missingBox(type){ return `<div class="missing">⚠ 缺少資料：需要含「${esc(DEFS[type].need)}」欄位的工作表（${esc(DEFS[type].label)}）。</div>`; }
+function needAll(types){ const miss=types.filter(t=>!DATA[t]); return miss.length? miss.map(missingBox).join('<div style="height:8px"></div>') : null; }
+
+// 資料健檢面板
+function renderHealth(){
+  const D=DATA, H=D.health; const rows=[];
+  for(const t of ['emp','att','perf','hc']){
+    if(!D[t]){ rows.push(`<tr><td>${esc(DEFS[t].label)}</td><td colspan="5">${stBadge('crit','缺少')} 需要含「${esc(DEFS[t].need)}」欄位</td></tr>`); continue; }
+    const h=H[t]; const notes=[];
+    if(h.unmapped.length) notes.push('未提供欄位：'+h.unmapped.map(k=>esc(DEFS[t].f[k][0])).join('、'));
+    if(h.abnMismatch) notes.push(`${stBadge('warn')} 出勤異常合計與「遲到+早退+異常缺勤」不符 ${f0(h.abnMismatch)} 列（已採自行加總）`);
+    if(h.abnMismatch===0) notes.push(`${stBadge('good','一致')} 出勤異常合計核對無誤`);
+    if(h.rateMismatch) notes.push(`${stBadge('warn')} 目標達成率欄與實際/目標不符 ${f0(h.rateMismatch)} 列（已採重算值）`);
+    if(h.baseDiff&&h.baseDiff.length) notes.push(`${stBadge('warn','差異')} 主檔在職與基準在職人數不一致：${esc(h.baseDiff.join('；'))}`);
+    else if(t==='hc'&&D.emp) notes.push(`${stBadge('good','一致')} ${D.latestHcYear} 主檔在職人數與基準在職人數一致`);
+    if(h.extra) notes.push(esc(h.extra));
+    const srcN=(D.src[t]||[]).filter(n=>n!==DEFS[t].label);
+    rows.push(`<tr><td>${esc(DEFS[t].label)}${srcN.length?`<div class="muted">來源：${esc(srcN.join('、'))}</div>`:''}</td><td class="n">${f0(h.rows)}</td><td>${esc(h.period||'—')}</td><td class="n">${f0(h.missing)}</td><td class="n">${h.unmatched==null?'—':f0(h.unmatched)}</td><td class="n">${f0(h.dup)}</td></tr>`+(notes.length?`<tr><td></td><td colspan="5" class="muted">${notes.join('<br>')}</td></tr>`:''));
+  }
+  const issues=['emp','att','perf','hc'].filter(t=>!D[t]).length + sum(['att','perf'],t=>H[t]&&H[t].unmatched||0) + sum(['emp','att','perf','hc'],t=>H[t]?H[t].dup+H[t].missing:0);
+  $('#health summary').innerHTML=`資料健檢 ${issues? stBadge('warn',`${issues} 項待確認`) : stBadge('good','無異常')}`;
+  $('#healthBody').innerHTML=`<table><thead><tr><th>資料表</th><th>筆數</th><th>期間範圍</th><th>缺值</th><th>無法對應主檔代碼</th><th>重複列</th></tr></thead><tbody>${rows.join('')}</tbody></table>`+(D.unknown.length?`<ul><li>無法辨識的工作表（已略過）：${esc(D.unknown.join('、'))}</li></ul>`:'');
+}
+
+// 篩選器（只建一次，避免失焦）
+function msHtml(id,label,opts){ return `<div class="fgroup"><span>${esc(label)}</span><details class="ms" id="${id}"><summary>全部</summary><div class="menu"><div class="acts"><button type="button" class="btn sm" data-all>全選</button><button type="button" class="btn sm" data-none>清除</button></div>${opts.map(o=>`<label><input type="checkbox" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div></details></div>`; }
+function renderFilters(){
+  const D=DATA, el=$('#filters');
+  const mOpt=D.months.map(m=>`<option value="${m}">${m}</option>`).join('');
+  el.innerHTML=msHtml('fYear','年度',D.years.map(String))
+    +`<div class="fgroup"><span>年月起</span><select id="fFrom"><option value="">最早</option>${mOpt}</select></div><div class="fgroup"><span>年月迄</span><select id="fTo"><option value="">最晚</option>${mOpt}</select></div>`
+    +msHtml('fDept','部門',D.depts)+msHtml('fGrade','職級',D.grades)
+    +`<div class="fgroup"><span>雇用型態</span><select id="fType"><option value="">全部</option>${D.types.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>`
+    +`<div class="fnote" id="fNote"></div>`;
+  el.hidden=false;
+  const read=()=>{ const ms=id=>new Set($$(`#${id} input:checked`).map(i=>i.value));
+    F.years=new Set([...ms('fYear')].map(Number)); F.depts=ms('fDept'); F.grades=ms('fGrade'); F.type=$('#fType').value; F.ymFrom=$('#fFrom').value||null; F.ymTo=$('#fTo').value||null;
+    if(F.ymFrom&&F.ymTo&&F.ymFrom>F.ymTo){ [F.ymFrom,F.ymTo]=[F.ymTo,F.ymFrom]; $('#fFrom').value=F.ymFrom; $('#fTo').value=F.ymTo; }
+    for(const id of ['fYear','fDept','fGrade']){ const c=$$(`#${id} input:checked`).map(i=>i.value), n=$$(`#${id} input`).length; $(`#${id} summary`).textContent= !c.length||c.length===n? '全部' : c.join('、'); }
+    update(); };
+  el.addEventListener('change',read);
+  el.addEventListener('click',e=>{ const b=e.target.closest('[data-all],[data-none]'); if(!b) return; const on=b.hasAttribute('data-all'); $$('input',b.closest('.menu')).forEach(i=>i.checked=on); read(); });
+  document.addEventListener('click',e=>{ $$('.ms[open]').forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); });
+}
+function resetFilters(){ if(!DATA) return; $$('#filters input[type=checkbox]').forEach(i=>i.checked=false); $$('#filters select').forEach(s=>s.value=''); $$('#filters .ms summary').forEach(s=>s.textContent='全部'); F=emptyFilters(); update(); }
+
+// KPI 卡
+function renderKPIs(){
+  const R=M, C=R.cmp, cards=[];
+  const card=(id,title,st,val,unit,sub,delta,spark)=>`<button type="button" class="card kpi s-${st}" data-kpi="${id}" aria-haspopup="dialog"><div class="kt"><span>${esc(title)}</span>${stBadge(st)}</div><div class="kv num">${val}<small>${esc(unit)}</small></div><div class="ks">${sub}</div><div class="kd">${delta}</div>${spark}<div class="more">點擊查看明細 →</div></button>`;
+  const na=(title,type)=>`<div class="card kpi na"><div class="kt"><span>${esc(title)}</span></div>${missingBox(type)}</div>`;
+  // 1 人力缺口
+  if(R.hcTot){ const t=R.hcTot, pv=C&&C.prev.hcTot&&C.prev.hcYear===C.Y-1? C.prev.hcTot.gap : null;
+    cards.push(card(1,`人力缺口（${R.hcYear}）`,rateStatus(t.rate),f0(t.gap),'人',`編制達成率 <b>${pct(t.rate)}</b>（${f0(t.actual)}／${f0(t.approved)}）`,deltaHtml(t.gap,pv,f0,true,`較 ${R.hcYear-1} 年度`),sparkline(R.byYear.map(b=>b.gap),R.byYear.map(b=>b.y+' 年'),v=>f0(v)+' 人'))); }
+  else cards.push(na('人力缺口','hc'));
+  // 2 平均月加班
+  if(R.attTot&&R.attTot.n){ const t=R.attTot, cu=C&&C.cur.attTot, pv=C&&C.prev.attTot;
+    const over=[...R.attDept.values()].filter(a=>a.avgOT>t.avgOT*1.3).length, o46=R.att.filter(r=>r.ot>46).length;
+    const st= o46? 'crit' : over? 'warn':'good';
+    cards.push(card(2,'平均月加班',st,f2(t.avgOT),'小時／人月',`Σ ${f1(t.ot)} h ÷ ${f0(t.n)} 人月${o46?`｜單月>46h：${o46} 人次`:''}`,
+      cu&&cu.n? `${C.Y}：${f2(cu.avgOT)} h　`+deltaHtml(cu.avgOT,pv&&pv.n?pv.avgOT:null,f2,true,`較 ${C.Y-1} 同期`) : '',
+      sparkline(R.months.map(m=>R.attM.get(m).avgOT),R.months,v=>f2(v)+' h'))); }
+  else cards.push(DATA.att? `<div class="card kpi na"><div class="kt">平均月加班</div>${emptyBox()}</div>` : na('平均月加班','att'));
+  // 3 出勤異常率
+  if(R.attTot&&R.attTot.n){ const t=R.attTot, cu=C&&C.cur.attTot, pv=C&&C.prev.attTot;
+    const st= t.abnRate>=4?'crit': t.abnRate>=2?'warn':'good';
+    cards.push(card(3,'出勤異常率',st,f2(t.abnRate),'次／百人日',`總次數 <b>${f0(t.abn)}</b>｜應出勤 ${f0(t.days)} 人日`,
+      cu&&cu.n? `${C.Y}：${f2(cu.abnRate)}　`+deltaHtml(cu.abnRate,pv&&pv.n?pv.abnRate:null,f2,true,`較 ${C.Y-1} 同期`) : '',
+      sparkline(R.months.map(m=>R.attM.get(m).abnRate),R.months,v=>f2(v)+' 次/百人日'))); }
+  else cards.push(DATA.att? `<div class="card kpi na"><div class="kt">出勤異常率</div>${emptyBox()}</div>` : na('出勤異常率','att'));
+  // 4 績效
+  if(R.perfTot&&R.perfTot.n){ const t=R.perfTot, cu=C&&C.cur.perfTot, pv=C&&C.prev.perfTot;
+    cards.push(card(4,'績效表現',t.avgRate==null?'info':t.avgRate>=1?'good':t.avgRate>=0.95?'warn':'crit',f2(t.avgScore),'分',`平均目標達成率 <b>${pct(t.avgRate)}</b>｜&lt;90%：${f0(t.below90)} 筆`,
+      cu&&cu.n? `${C.Y} 達成率 ${pct(cu.avgRate)}　`+deltaHtml(cu.avgRate*100,pv&&pv.n?pv.avgRate*100:null,v=>f1(v)+'pp',false,`較 ${C.Y-1} 同期`) : '',
+      sparkline(R.quarters.map(q=>R.perfQ.get(q).avgScore),R.quarters,v=>f2(v)+' 分'))); }
+  else cards.push(DATA.perf? `<div class="card kpi na"><div class="kt">績效表現</div>${emptyBox()}</div>` : na('績效表現','perf'));
+  // 5 優先檢視部門
+  if(R.scores.length){ const n=R.priority.length, pv=R.byYear.find(b=>b.y===(C&&C.Y)-1);
+    cards.push(card(5,'優先檢視部門',n>=3?'crit':n?'warn':'good',f0(n),'個部門',esc(R.priority.map(r=>r.dept).join('、'))||'無',
+      deltaHtml(n,pv?pv.pri:null,f0,true,`較 ${C?C.Y-1:''} 年度`),sparkline(R.byYear.map(b=>b.pri),R.byYear.map(b=>b.y+' 年'),v=>f0(v)+' 個'))); }
+  else cards.push(`<div class="card kpi na"><div class="kt">優先檢視部門</div>${emptyBox('無足夠資料計算效能評分')}</div>`);
+  const el=$('#kpis'); el.innerHTML=cards.join(''); el.hidden=false;
+}
+
+/* ---- ① 人力配置 ---- */
+function renderS1(){
+  const el=$('#s1b'); const R=M;
+  if(!DATA.hc){ el.innerHTML=missingBox('hc'); return; }
+  if(!R.hc||!R.hc.length){ el.innerHTML=emptyBox('所選年度沒有部門編制資料。'); return; }
+  const rows=R.depts.map(d=>R.hc.find(r=>r.dept===d)).filter(Boolean);
+  const t=R.hcTot, Y=R.hcYear;
+  // 年度比較
+  const prevRows=DATA.hc.filter(r=>r.year===Y-1);
+  let cmpHtml;
+  if(!prevRows.length) cmpHtml=emptyBox(`沒有 ${Y-1} 年度編制資料可比較。`);
+  else { const tr=rows.map(r=>{ const p=prevRows.find(x=>x.dept===r.dept); if(!p) return ''; const pa=p.base??0, pg=p.approved-pa, dA=r.approved-p.approved, dR=r.actual-pa, dG=r.gap-pg;
+      let st,txt0; if(dA>0&&dR<dA){ st='crit'; txt0=`核定 +${dA}、實際 ${dR>=0?'+':''}${dR} → 缺口擴大`; } else if(dG>0){ st='warn'; txt0='缺口擴大'; } else if(dG<0){ st='good'; txt0='缺口縮小'; } else { st='good'; txt0='持平'; }
+      return `<tr><td>${esc(r.dept)}</td><td class="r">${p.approved}／${pa}／${pg}</td><td class="r">${r.approved}／${r.actual}／${r.gap}</td><td class="r">${dA>=0?'+':''}${dA}</td><td class="r">${dR>=0?'+':''}${dR}</td><td class="r">${dG>=0?'+':''}${dG}</td><td>${stBadge(st,txt0)}</td></tr>`; }).join('');
+    cmpHtml=`<div class="tscroll"><table class="dt"><thead><tr><th>部門</th><th class="r">${Y-1} 核定／實際／缺口</th><th class="r">${Y} 核定／實際／缺口</th><th class="r">核定變化</th><th class="r">實際變化</th><th class="r">缺口變化</th><th>判讀</th></tr></thead><tbody>${tr}</tbody></table></div><div class="small muted" style="margin-top:4px">${Y-1} 實際採「基準在職人數」；${Y} 實際採${R.hcUseEmp?'員工主檔在職人數':'基準在職人數'}。</div>`; }
+  // 洞察
+  const byGap=[...rows].sort((a,b)=>b.gap-a.gap), worstRate=[...rows].filter(r=>r.rate!=null).sort((a,b)=>a.rate-b.rate)[0];
+  const top=byGap[0]; const ins=[];
+  if(top&&top.gap>0) ins.push(`缺口最大：<b>${esc(top.dept)} −${f0(top.gap)} 人</b>，佔全公司缺口 ${f0(t.gap)} 人的 <b>${pct(t.gap?top.gap/t.gap:null)}</b>。`); else ins.push('各部門皆無人力缺口。');
+  if(worstRate) ins.push(`配置最不均（編制達成率最低）：<b>${esc(worstRate.dept)} ${pct(worstRate.rate)}</b>（${worstRate.actual}／${worstRate.approved}）。`);
+  ins.push(`${Y} 全公司核定 ${f0(t.approved)} 人、實際在職 ${f0(t.actual)} 人，缺口 ${f0(t.gap)} 人，編制達成率 ${pct(t.rate)}。`);
+  const diffs=rows.filter(r=>r.baseDiff); if(diffs.length) ins.push(`⚠ 主檔在職與基準在職人數不一致：${diffs.map(r=>`${esc(r.dept)}（主檔 ${r.actual}／基準 ${r.base}）`).join('、')}。`);
+  if(R.hcMulti) ins.push(`已選多個年度，編制分析採最新年度 ${Y}。`);
+  el.innerHTML=`<div class="grid2"><div class="panel"><h3>各部門核定 vs 實際（${Y}）</h3><div class="chart" id="c11"></div></div><div class="panel"><h3>編制達成率排序 <span class="muted small" style="font-weight:400">虛線＝90% / 97%</span></h3><div class="chart" id="c12"></div></div>
+    <div class="panel full"><h3>年度比較：核定增加但人數未補？</h3>${cmpHtml}</div><div class="panel full"><h3>自動洞察</h3><div class="insight"><ul>${ins.map(s=>`<li>${s}</li>`).join('')}</ul></div></div></div>`;
+  register('c11',()=>barChart($('#c11'),{cats:rows.map(r=>r.dept),yLabel:'人數',series:[{name:'核定編制',color:'var(--c1)',values:rows.map(r=>r.approved)},{name:'實際在職',color:'var(--c2)',values:rows.map(r=>r.actual)}],
+    topLabels:rows.map(r=>r.gap>0?`缺 ${r.gap}`:r.gap<0?`超 ${-r.gap}`:'足額'),
+    tip:(i)=>{ const r=rows[i]; return `<b>${esc(r.dept)}（${Y}）</b>`+tipRow('核定編制',f0(r.approved)+' 人','var(--c1)')+tipRow('實際在職',f0(r.actual)+' 人','var(--c2)')+tipRow('缺口',f0(r.gap)+' 人')+tipF(`缺口＝核定 ${r.approved} − 實際 ${r.actual}<br>實際來源：${esc(r.src)}${r.baseDiff?`（基準 ${r.base}，不一致）`:''}`); }}));
+  const hr=[...rows].filter(r=>r.rate!=null).sort((a,b)=>a.rate-b.rate);
+  register('c12',()=>hbarChart($('#c12'),{rows:hr.map(r=>({label:r.dept,value:r.rate*100,status:rateStatus(r.rate),text:pct(r.rate),tip:`<b>${esc(r.dept)}</b>`+tipRow('編制達成率',pct(r.rate))+tipF(`實際 ${r.actual} ÷ 核定 ${r.approved}<br>&lt;90% 警示、90–97% 注意、≥97% 正常`)})),max:Math.max(100,...hr.map(r=>r.rate*100))*1.02,tickFmt:v=>f0(v)+'%',marks:[{v:90},{v:97}]}));
+}
+
+/* ---- ② 加班 ---- */
+function renderS2(){
+  const el=$('#s2b'), R=M;
+  if(!DATA.att){ el.innerHTML=missingBox('att'); return; }
+  if(!R.att.length){ el.innerHTML=emptyBox(); return; }
+  const co=R.attTot.avgOT, depts=R.depts.filter(d=>R.attDept.has(d)), A=d=>R.attDept.get(d);
+  const over=depts.filter(d=>A(d).avgOT>co*1.3), o46=R.att.filter(r=>r.ot>46).sort((a,b)=>b.ot-a.ot);
+  const sorted=[...depts].sort((a,b)=>A(b).avgOT-A(a).avgOT);
+  const ins=[`全公司人月平均加班 <b>${f2(co)} 小時</b>（Σ ${f1(R.attTot.ot)} h ÷ ${f0(R.attTot.n)} 人月）。`,
+    `最高：<b>${esc(sorted[0])} ${f2(A(sorted[0]).avgOT)} h</b>；最低：<b>${esc(sorted[sorted.length-1])} ${f2(A(sorted[sorted.length-1]).avgOT)} h</b>。`];
+  ins.push(over.length? `${stBadge('crit')} 部門平均超過全公司 ×1.3（${f2(co*1.3)} h）：${over.map(d=>`<b>${esc(d)}</b> ${f2(A(d).avgOT)} h`).join('、')}。` : `${stBadge('good')} 無部門平均超過全公司 ×1.3（${f2(co*1.3)} h）。`);
+  ins.push(o46.length? `${stBadge('crit')} 單月加班 &gt; 46 小時共 <b>${o46.length} 人次</b>（${uniq(o46.map(r=>r.id)).length} 人）：${o46.slice(0,8).map(r=>`${esc(nameOf(r.id))}（${esc(r.dept)}，${r.ym}，${f1(r.ot)} h）`).join('、')}${o46.length>8?' …':''}` : `${stBadge('good')} 無員工單月加班超過 46 小時（最高單月 ${f1(Math.max(...R.att.map(r=>r.ot)))} h）。`);
+  el.innerHTML=`<div class="grid2"><div class="panel"><h3>部門平均加班（小時／人月）</h3><div class="chart" id="c21"></div></div><div class="panel"><h3>月度趨勢 <span class="muted small" style="font-weight:400">點圖例可開關部門</span></h3><div class="chart" id="c22"></div></div>
+   <div class="panel full"><h3>部門 × 月份 平均加班熱力圖</h3><div class="chart" id="c23"></div></div><div class="panel full"><h3>警示與洞察</h3><div class="insight"><ul>${ins.map(s=>`<li>${s}</li>`).join('')}</ul></div></div></div>`;
+  register('c21',()=>barChart($('#c21'),{cats:depts,yLabel:'小時／人月',yFmt:f0,series:[{name:'平均加班',colors:depts.map(d=>DATA.deptColor[d]),color:'var(--c1)',values:depts.map(d=>A(d).avgOT)}],legend:false,
+    topLabels:depts.map(d=>f2(A(d).avgOT)),refs:[{v:co,label:`全公司 ${f2(co)}`,tip:`<b>全公司平均</b>`+tipF(`Σ ${f1(R.attTot.ot)} h ÷ ${f0(R.attTot.n)} 人月`)},{v:co*1.3,label:`×1.3 警示 ${f2(co*1.3)}`,dash:'2 3'}],
+    tip:i=>{ const a=A(depts[i]); return `<b>${esc(depts[i])}</b>`+tipRow('平均加班',f2(a.avgOT)+' h')+tipRow('相對全公司',(a.avgOT>co?'+':'')+pct(a.avgOT/co-1))+tipF(`Σ加班 ${f1(a.ot)} h ÷ ${f0(a.n)} 人月`)+(a.avgOT>co*1.3?`<div>${stBadge('crit','超過 ×1.3')}</div>`:''); }}));
+  register('c22',()=>lineChart($('#c22'),{id:'c22',cats:R.months,yLabel:'小時／人月',fitMin:true,series:depts.map(d=>({key:d,name:d,color:DATA.deptColor[d],values:R.months.map(m=>{const x=R.attDM.get(d+'|'+m);return x?x.avgOT:null;})})),
+    tip:(i,vis)=>`<b>${R.months[i]}</b>`+vis.map(s=>{ const x=R.attDM.get(s.key+'|'+R.months[i]); return x?tipRow(s.name,`${f2(x.avgOT)} h（${f1(x.ot)}÷${x.n}）`,s.color):''; }).join('')+tipF('平均＝Σ加班 ÷ 人月數')}));
+  register('c23',()=>heatmap($('#c23'),{rows:depts,cols:R.months,fmt:f1,unit:'h',get:(i,j)=>{const x=R.attDM.get(depts[i]+'|'+R.months[j]);return x?x.avgOT:null;},
+    tip:(i,j)=>{const x=R.attDM.get(depts[i]+'|'+R.months[j]); return `<b>${esc(depts[i])}｜${R.months[j]}</b>`+tipRow('平均加班',f2(x.avgOT)+' h')+tipRow('最高個人',f1(Math.max(...R.att.filter(r=>r.dept===depts[i]&&r.ym===R.months[j]).map(r=>r.ot)))+' h')+tipF(`Σ ${f1(x.ot)} h ÷ ${x.n} 人月`);}}));
+}
+function nameOf(id){ const i=DATA.info.get(id); return i&&i.name? `${i.name}(${id})` : id; }
+
+/* ---- ③ 出勤異常 ---- */
+function persistentSet(rows){ // 同一員工連續 3 個月（曆月相鄰）以上有異常
+  const out=new Map();
+  for(const [id,a] of groupBy(rows.filter(r=>r.abn>0),r=>r.id)){ const idx=uniq(a.map(r=>ymIdx(r.ym))).sort((x,y)=>x-y); let run=1,best=1; for(let i=1;i<idx.length;i++){ run= idx[i]-idx[i-1]===1? run+1 : 1; best=Math.max(best,run);} if(best>=3) out.set(id,best); }
+  return out;
+}
+function empAbnList(rows){
+  const pers=persistentSet(rows);
+  return [...groupBy(rows,r=>r.id)].map(([id,a])=>{ const i=DATA.info.get(id)||{}; const o={id,name:i.name||'',dept:a[a.length-1].dept,grade:gradeOf(id),late:sum(a,r=>r.late),early:sum(a,r=>r.early),absent:sum(a,r=>r.absent),days:sum(a,r=>r.days),months:a.length};
+    o.abn=o.late+o.early+o.absent; o.rate=o.days?o.abn/o.days*100:null; o.persist=pers.get(id)||0; return o; });
+}
+function renderS3(){
+  const el=$('#s3b'), R=M;
+  if(!DATA.att){ el.innerHTML=missingBox('att'); return; }
+  if(!R.att.length){ el.innerHTML=emptyBox(); return; }
+  const t=R.attTot, depts=R.depts.filter(d=>R.attDept.has(d)), A=d=>R.attDept.get(d);
+  const list=empAbnList(R.att).filter(e=>e.abn>0).sort((a,b)=>b.abn-a.abn||b.rate-a.rate);
+  const top=list.slice(0,10), persN=list.filter(e=>e.persist).length;
+  const mWorst=[...R.months].sort((a,b)=>R.attM.get(b).abnRate-R.attM.get(a).abnRate)[0], dWorst=[...depts].sort((a,b)=>A(b).abnRate-A(a).abnRate)[0];
+  const ins=[`出勤異常合計 <b>${f0(t.abn)}</b> 次：遲到 ${f0(t.late)}（${pct(t.abn?t.late/t.abn:null)}）、早退 ${f0(t.early)}（${pct(t.abn?t.early/t.abn:null)}）、異常缺勤 ${f0(t.absent)}（${pct(t.abn?t.absent/t.abn:null)}）。`,
+    `全公司異常率 <b>${f2(t.abnRate)}</b> 次／百人日（${f0(t.abn)} ÷ ${f0(t.days)} 人日 ×100）。`,
+    `異常最集中的月份：<b>${mWorst}</b>（${f2(R.attM.get(mWorst).abnRate)}）；部門：<b>${esc(dWorst)}</b>（${f2(A(dWorst).abnRate)}，全公司的 ${f2(A(dWorst).abnRate/t.abnRate)} 倍）。`,
+    persN? `${stBadge('warn','持續性')} 連續 3 個月以上有異常的員工：<b>${persN} 人</b>。` : `${stBadge('good')} 無連續 3 個月以上異常的員工。`];
+  const disc=depts.filter(d=>A(d).abnRate>t.abnRate*1.5); if(disc.length) ins.push(`${stBadge('crit','紀律議題')} 異常率高於全公司 1.5 倍：${disc.map(esc).join('、')}。`);
+  el.innerHTML=`<div class="grid2"><div class="panel"><h3>部門異常次數（堆疊）</h3><div class="chart" id="c31"></div></div><div class="panel"><h3>洞察</h3><div class="insight"><ul>${ins.map(s=>`<li>${s}</li>`).join('')}</ul></div></div><div class="panel full"><h3>月份 × 部門 異常率熱力圖 <span class="muted small" style="font-weight:400">次／百人日</span></h3><div class="chart" id="c32"></div></div><div class="panel full"><h3>異常次數前 10 名員工</h3><div class="tscroll"><table class="dt"><thead><tr><th>#</th><th>員工</th><th>部門</th><th class="r">遲到</th><th class="r">早退</th><th class="r">缺勤</th><th class="r">合計</th><th>標記</th></tr></thead><tbody>${top.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name||'')}<div class="muted small">${esc(e.id)}</div></td><td>${esc(e.dept)}</td><td class="r">${e.late}</td><td class="r">${e.early}</td><td class="r">${e.absent}</td><td class="r"><b>${e.abn}</b></td><td>${e.persist?stBadge('warn',`持續性 ${e.persist} 個月`):''}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">無異常紀錄</td></tr>'}</tbody></table></div></div>
+   </div>`;
+  const types=[['late','遲到','var(--c1)'],['early','早退','var(--c2)'],['absent','異常缺勤','var(--c3)']];
+  register('c31',()=>barChart($('#c31'),{cats:depts,stack:true,yLabel:'次數',series:types.map(([k,n,c])=>({name:n,color:c,values:depts.map(d=>A(d)[k])})),topLabels:depts.map(d=>f0(A(d).abn)),
+    tip:i=>{ const a=A(depts[i]); return `<b>${esc(depts[i])}</b>`+types.map(([k,n,c])=>tipRow(n,f0(a[k])+' 次',c)).join('')+tipRow('合計',f0(a.abn)+' 次')+tipRow('異常率',f2(a.abnRate)+' /百人日')+tipF(`異常率＝${f0(a.abn)} ÷ ${f0(a.days)} 人日 ×100`); }}));
+  register('c32',()=>heatmap($('#c32'),{rows:depts,cols:R.months,fmt:f1,get:(i,j)=>{const x=R.attDM.get(depts[i]+'|'+R.months[j]);return x?x.abnRate:null;},
+    tip:(i,j)=>{const x=R.attDM.get(depts[i]+'|'+R.months[j]); return `<b>${esc(depts[i])}｜${R.months[j]}</b>`+tipRow('異常率',f2(x.abnRate)+' /百人日')+tipRow('遲到／早退／缺勤',`${x.late}／${x.early}／${x.absent}`)+tipF(`${f0(x.abn)} 次 ÷ ${f0(x.days)} 人日 ×100`);}}));
+}
+
+/* ---- ④ 績效 ---- */
+function renderS4(){
+  const el=$('#s4b'), R=M;
+  if(!DATA.perf){ el.innerHTML=missingBox('perf'); return; }
+  if(!R.perf.length){ el.innerHTML=emptyBox(); return; }
+  const t=R.perfTot, depts=R.depts.filter(d=>R.perfDept.has(d)), P=d=>R.perfDept.get(d);
+  const byRate=[...depts].sort((a,b)=>P(a).avgRate-P(b).avgRate);
+  const ins=[`平均績效 <b>${f2(t.avgScore)}</b> 分（${f1(t.scoreSum)} ÷ ${f0(t.ns)} 筆），平均目標達成率 <b>${pct(t.avgRate)}</b>（Σ個人達成率 ÷ ${f0(t.nr)} 筆）。`,
+    `達成率最低：<b>${esc(byRate[0])} ${pct(P(byRate[0]).avgRate)}</b>；最高：<b>${esc(byRate[byRate.length-1])} ${pct(P(byRate[byRate.length-1]).avgRate)}</b>。`,
+    `達成率 &lt; 90% 共 ${f0(t.below90)} 筆（${pct(t.nr?t.below90/t.nr:null)}）。`];
+  let quad=[]; if(R.attTot&&R.attTot.n){ quad=depts.filter(d=>R.attDept.has(d)&&R.attDept.get(d).avgOT>R.attTot.avgOT&&P(d).avgRate<t.avgRate);
+    ins.push(quad.length? `${stBadge('crit','加班換不到績效')} 加班高於全公司平均、達成率卻低於平均：<b>${quad.map(esc).join('、')}</b>。` : `${stBadge('good')} 沒有「加班高、達成率低」的部門。`); }
+  el.innerHTML=`<div class="grid2"><div class="panel"><h3>部門平均績效分數（1–5）</h3><div class="chart" id="c41"></div></div><div class="panel"><h3>部門平均目標達成率</h3><div class="chart" id="c42"></div></div>
+   <div class="panel"><h3>季度趨勢 <span class="sp"></span><select id="trendSel" aria-label="趨勢指標" class="btn sm"><option value="score">績效分數</option><option value="rate">目標達成率</option></select></h3><div class="chart" id="c43"></div></div>
+   <div class="panel"><h3>職級 × 部門 平均績效矩陣</h3><div class="chart" id="c44"></div></div>
+   <div class="panel"><h3>加班 vs 目標達成率 <span class="muted small" style="font-weight:400">點大小＝人數</span></h3><div class="chart" id="c45">${R.attTot&&R.attTot.n?'':missingBox('att')}</div></div>
+   <div class="panel"><h3>洞察</h3><div class="insight"><ul>${ins.map(s=>`<li>${s}</li>`).join('')}</ul></div></div></div>`;
+  $('#trendSel').value=TREND_METRIC; $('#trendSel').onchange=e=>{ TREND_METRIC=e.target.value; CHARTS.c43(); };
+  register('c41',()=>barChart($('#c41'),{cats:depts,yLabel:'分',yFmt:f1,yMax:5,legend:false,series:[{name:'績效',color:'var(--c1)',colors:depts.map(d=>DATA.deptColor[d]),values:depts.map(d=>P(d).avgScore)}],topLabels:depts.map(d=>f2(P(d).avgScore)),
+    refs:[{v:t.avgScore,label:`全公司 ${f2(t.avgScore)}`}],tip:i=>{const p=P(depts[i]); return `<b>${esc(depts[i])}</b>`+tipRow('平均績效',f2(p.avgScore)+' 分')+tipF(`Σ ${f1(p.scoreSum)} ÷ ${p.ns} 筆`);}}));
+  register('c42',()=>barChart($('#c42'),{cats:depts,yLabel:'%',yFmt:v=>f0(v),legend:false,series:[{name:'達成率',color:'var(--c1)',colors:depts.map(d=>DATA.deptColor[d]),values:depts.map(d=>P(d).avgRate*100)}],topLabels:depts.map(d=>pct(P(d).avgRate)),
+    refs:[{v:100,label:'100%',dash:'2 3'}],tip:i=>{const p=P(depts[i]); return `<b>${esc(depts[i])}</b>`+tipRow('平均達成率',pct(p.avgRate))+tipRow('<90% 筆數',f0(p.below90))+tipF(`Σ個人(實際÷目標) ${f2(p.rateSum)} ÷ ${p.nr} 筆`);}}));
+  register('c43',()=>{ const isS=TREND_METRIC==='score'; lineChart($('#c43'),{id:'c43',cats:R.quarters,yLabel:isS?'分':'%',fitMin:true,yFmt:isS?f1:f0,
+    series:depts.map(d=>({key:d,name:d,color:DATA.deptColor[d],values:R.quarters.map(q=>{const x=R.perfDQ.get(d+'|'+q); return x?(isS?x.avgScore:x.avgRate*100):null;})})),
+    tip:(i,vis)=>`<b>${R.quarters[i]}</b>`+vis.map(s=>{const x=R.perfDQ.get(s.key+'|'+R.quarters[i]); return x?tipRow(s.name,isS?`${f2(x.avgScore)}（${f1(x.scoreSum)}÷${x.ns}）`:`${pct(x.avgRate)}（n=${x.nr}）`,s.color):'';}).join('')}); });
+  const grades=DATA.grades.filter(g=>depts.some(d=>R.perfGD.has(g+'|'+d)));
+  register('c44',()=>heatmap($('#c44'),{rows:grades,cols:depts,fmt:f2,get:(i,j)=>{const x=R.perfGD.get(grades[i]+'|'+depts[j]);return x?x.avgScore:null;},
+    tip:(i,j)=>{const x=R.perfGD.get(grades[i]+'|'+depts[j]); return `<b>${esc(grades[i])}｜${esc(depts[j])}</b>`+tipRow('平均績效',f2(x.avgScore))+tipRow('平均達成率',pct(x.avgRate))+tipF(`Σ ${f1(x.scoreSum)} ÷ ${x.ns} 筆（${x.emps} 人）`);}}));
+  if(R.attTot&&R.attTot.n){ const pts=depts.filter(d=>R.attDept.has(d)).map(d=>{ const a=R.attDept.get(d), p=P(d); return {x:a.avgOT,y:p.avgRate*100,n:a.emps,label:d,color:DATA.deptColor[d],
+      tip:`<b>${esc(d)}</b>`+tipRow('平均加班',f2(a.avgOT)+' h')+tipRow('目標達成率',pct(p.avgRate))+tipRow('人數',f0(a.emps)+' 人')+tipF(`加班 ${f1(a.ot)}÷${a.n} 人月；達成率 Σ${f2(p.rateSum)}÷${p.nr} 筆`)}; });
+    register('c45',()=>scatter($('#c45'),{points:pts,xLabel:'平均加班（小時／人月）',yLabel:'目標達成率（%）',xFmt:f0,yFmt:f0,refX:R.attTot.avgOT,refY:t.avgRate*100,refXLabel:`平均 ${f2(R.attTot.avgOT)} h`,refYLabel:`平均 ${pct(t.avgRate)}`,quadLabel:'加班高・達成低'})); }
+}
+
+/* ---- ⑤ 綜合效能 ---- */
+const WL={gap:'人力缺口率',ot:'平均加班',abn:'出勤異常率',ach:'1 − 目標達成率'};
+function renderWeights(){
+  const tw=sum(Object.values(W))||1, box=$('#weights');
+  // 滑桿只建立一次，之後只更新數值文字（避免拖曳中斷）
+  if(!box.children.length) box.innerHTML=Object.keys(DEFAULT_W).map(k=>`<label>${WL[k]}：<span><b data-wv="${k}"></b><span class="muted small" data-wn="${k}"></span></span><input type="range" min="0" max="100" step="1" value="${W[k]}" data-w="${k}" aria-label="${WL[k]} 權重"></label>`).join('');
+  for(const k of Object.keys(DEFAULT_W)){ $(`[data-wv=${k}]`,box).textContent=f1(W[k]/tw*100)+'%'; $(`[data-wn=${k}]`,box).textContent= M&&M.wAvail&&!M.wAvail[k]?'（無資料，不計入）':''; const s=$(`input[data-w=${k}]`,box); if(+s.value!==W[k]) s.value=W[k]; }
+}
+function adviceText(r,co){
+  const tw=sum(Object.values(W))||1;
+  const comp={gap:['人力缺口率',pct(r.gapRate),pct(co.gapRate)],ot:['平均加班',f2(r.ot)+' h',f2(co.ot)+' h'],abn:['出勤異常率',f2(r.abnRate),f2(co.abnRate)],ach:['目標達成率',pct(r.ach),pct(co.ach)]};
+  const top=Object.keys(comp).filter(k=>r.sub[k]!=null).sort((a,b)=>r.sub[b]*W[b]-r.sub[a]*W[a]).slice(0,2);
+  const s=[`${r.dept}效能評分 ${f1(r.score)}（第 ${r.rank} 名），主要壓力來自${top.map(k=>`${comp[k][0]}（${comp[k][1]}，全公司 ${comp[k][2]}）`).join('與')}。`];
+  const tags=r.tags.map(t=>t[0]);
+  if(tags.includes('缺人硬撐')) s.push('缺口與加班同時偏高，建議優先檢視招募進度與補人時程，避免以長期加班填補人力。');
+  if(tags.includes('效能警訊')) s.push('加班高但達成率未達 95%，建議檢視工作分配與流程瓶頸，確認加班是否轉化為產出。');
+  if(tags.includes('紀律議題')&&s.length<3) s.push('出勤異常率達全公司 1.5 倍以上，建議與主管檢視持續性異常名單並釐清原因。');
+  if(s.length===1){ const k=top[0]; s.push({gap:'建議確認職缺開立與招募進度，評估是否調整編制。',ot:'建議檢視排班與工作量分配，避免加班常態化。',abn:'建議檢視出勤異常名單與管理措施。',ach:'建議檢視目標設定與資源配置是否合理。'}[k]||'建議持續追蹤。'); }
+  return s.slice(0,3).join('');
+}
+function renderS5(){
+  const el=$('#s5b'), R=M;
+  renderWeights();
+  if(!R.scores.length){ el.innerHTML=(DATA.hc||DATA.att||DATA.perf)? emptyBox() : missingBox('att'); return; }
+  const miss=['hc','att','perf'].filter(t=>!DATA[t]);
+  const co=R.co, S=R.scores;
+  if(!RADAR_SEL) RADAR_SEL=new Set(R.priority.slice(0,4).map(r=>r.dept));
+  const tw=sum(Object.values(W))||1;
+  const rowsHtml=S.map(r=>`<tr class="${r.priority?'pri':''}"><td class="r">${r.rank}</td><td><b>${esc(r.dept)}</b></td><td><span class="scorebar" style="width:${Math.max(2,r.score*0.9)}px"></span><b class="num">${f1(r.score)}</b></td>
+     ${['gap','ot','abn','ach'].map(k=>`<td class="r"${tipAttr(`<b>${esc(r.dept)}｜${WL[k]}</b>`+tipRow('原始值',k==='gap'?pct(r.gapRate):k==='ot'?f2(r.ot)+' h':k==='abn'?f2(r.abnRate):pct(r.miss))+tipRow('標準化分數',f1(r.sub[k]))+tipRow('權重',f1(W[k]/tw*100)+'%')+tipF('min-max：(值−最小)÷(最大−最小)×100'))}>${f1(r.sub[k])}<div class="muted small">${k==='gap'?pct(r.gapRate):k==='ot'?f2(r.ot)+'h':k==='abn'?f2(r.abnRate):'達成 '+pct(r.ach)}</div></td>`).join('')}
+     <td>${r.tags.map(t=>`<span class="tag t-${t[1]}">${t[1]==='good'?'●':t[1]==='warn'?'▲':'■'} ${esc(t[0])}</span>`).join('')}</td><td>${r.priority?stBadge('crit','優先檢視'):''}</td></tr>`).join('');
+  el.innerHTML=(S.length<3?`<div class="missing" style="margin-bottom:10px">⚠ 目前僅 ${S.length} 個部門，min-max 標準化只能區分高低（0 或 100），排名僅供參考；建議放寬部門篩選。</div>`:'')+(miss.length?`<div class="missing" style="margin-bottom:10px">⚠ 缺少 ${miss.map(t=>DEFS[t].label).join('、')}，相關分項不計入評分（權重自動重新分配）。</div>`:'')+
+   `<div class="grid2"><div class="panel full"><h3>部門效能評分排名 <span class="muted small" style="font-weight:400">分項：標準化分數（下方小字為原始值）；全公司：缺口率 ${pct(co.gapRate)}、加班 ${f2(co.ot)} h、異常率 ${f2(co.abnRate)}、達成率 ${pct(co.ach)}</span></h3>
+     <div class="tscroll"><table class="dt"><thead><tr><th class="r">排名</th><th>部門</th><th>效能評分</th><th class="r">缺口率</th><th class="r">平均加班</th><th class="r">異常率</th><th class="r">1−達成率</th><th>診斷標籤</th><th>檢視</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+     <div class="small muted" style="margin-top:6px">標籤規則：缺人硬撐＝缺口率與加班皆高於全公司；效能警訊＝加班高於全公司且達成率 &lt;95%；紀律議題＝異常率 &gt; 全公司 ×1.5；健康＝4 項皆優於全公司平均。</div></div>
+    <div class="panel"><h3>雷達圖：分項比較</h3><div class="chips" id="radarPick">${S.map(r=>`<label><input type="checkbox" value="${esc(r.dept)}" ${RADAR_SEL.has(r.dept)?'checked':''}><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${DATA.deptColor[r.dept]}"></span>${esc(r.dept)}</label>`).join('')}</div><div class="chart" id="c51"></div></div>
+    <div class="panel"><h3>優先檢視部門：建議檢視重點</h3><div class="advice">${R.priority.map(r=>`<div class="card"><h4>${esc(r.dept)} ${stBadge('crit','優先檢視')} <span class="muted small">評分 ${f1(r.score)}</span></h4><div class="small">${esc(adviceText(r,co))}</div></div>`).join('')||emptyBox('目前沒有需優先檢視的部門。')}</div></div></div>`;
+  $('#radarPick').onchange=()=>{ RADAR_SEL=new Set($$('#radarPick input:checked').map(i=>i.value)); CHARTS.c51(); };
+  register('c51',()=>radar($('#c51'),{axes:['缺口率','平均加班','異常率','1−達成率'],series:S.filter(r=>RADAR_SEL.has(r.dept)).map(r=>({name:r.dept,color:DATA.deptColor[r.dept],values:['gap','ot','abn','ach'].map(k=>r.sub[k]),
+    tips:['gap','ot','abn','ach'].map(k=>`<b>${esc(r.dept)}｜${WL[k]}</b>`+tipRow('標準化分數',f1(r.sub[k])))}))}));
+}
+
+/* ---- KPI 明細彈窗 ---- */
+function openKpi(k){
+  const R=M;
+  if(k===1) openModal(`人力缺口明細（${R.hcYear} 年度）`,ctx=>{
+    mTable(ctx,{title:'各部門編制',file:`人力缺口_${R.hcYear}`,sortK:'gap',sortDir:-1,rows:R.hc.map(r=>({...r,status:rateStatus(r.rate)})).concat([{dept:'合計',approved:R.hcTot.approved,actual:R.hcTot.actual,gap:R.hcTot.gap,rate:R.hcTot.rate,status:rateStatus(R.hcTot.rate),src:''}]),
+      columns:[{k:'dept',label:'部門'},{k:'approved',label:'核定',num:true},{k:'actual',label:'實際',num:true},{k:'gap',label:'缺口',num:true},{k:'rate',label:'達成率',num:true,fmt:v=>pct(v)},stCol(),{k:'src',label:'實際人數來源'}]}); });
+  if(k===2) openModal('平均月加班明細',ctx=>{
+    const depts=R.depts.filter(d=>R.attDept.has(d));
+    const mat=depts.map(d=>{ const o={dept:d,avg:R.attDept.get(d).avgOT}; R.months.forEach(m=>{ const x=R.attDM.get(d+'|'+m); o[m]=x?x.avgOT:null; }); return o; });
+    mTable(ctx,{title:'部門 × 月份 平均加班（小時／人月）',file:'部門月份加班矩陣',rows:mat,columns:[{k:'dept',label:'部門'},...R.months.map(m=>({k:m,label:m,num:true,d:1})),{k:'avg',label:'期間平均',num:true,d:2}]});
+    const emp=[...groupBy(R.att,r=>r.id)].map(([id,a])=>({id,name:(DATA.info.get(id)||{}).name||'',dept:a[a.length-1].dept,total:sum(a,r=>r.ot),months:a.length,avg:sum(a,r=>r.ot)/a.length,max:Math.max(...a.map(r=>r.ot)),over46:a.filter(r=>r.ot>46).length})).sort((a,b)=>b.total-a.total).slice(0,10);
+    mTable(ctx,{title:'前 10 名高加班員工（依期間總加班）',file:'高加班員工前10',rows:emp,columns:[{k:'id',label:'員工代碼'},{k:'name',label:'姓名'},{k:'dept',label:'部門'},{k:'total',label:'總加班(h)',num:true,d:1},{k:'months',label:'人月',num:true},{k:'avg',label:'月平均(h)',num:true,d:2},{k:'max',label:'單月最高(h)',num:true,d:1},{k:'over46',label:'>46h 次數',num:true}]}); });
+  if(k===3) openModal('出勤異常明細（員工層級）',ctx=>{
+    const dOpt=R.depts.filter(d=>R.attDept.has(d)).map(d=>`<option>${esc(d)}</option>`).join(''), mOpt=R.months.map(m=>`<option>${m}</option>`).join('');
+    mTable(ctx,{title:'員工異常清單',file:'出勤異常_員工',sortK:'abn',sortDir:-1,
+      controls:`<label class="small">部門 <select data-f="d"><option value="">全部</option>${dOpt}</select></label><label class="small">月份 <select data-f="m"><option value="">全部</option>${mOpt}</select></label>`,
+      rows:box=>{ const d=$('[data-f=d]',box).value, m=$('[data-f=m]',box).value; return empAbnList(R.att.filter(r=>(!d||r.dept===d)&&(!m||r.ym===m))).map(e=>({...e,pt:e.persist?`持續性 ${e.persist} 個月`:''})); },
+      columns:[{k:'id',label:'員工代碼'},{k:'name',label:'姓名'},{k:'dept',label:'部門'},{k:'late',label:'遲到',num:true},{k:'early',label:'早退',num:true},{k:'absent',label:'異常缺勤',num:true},{k:'abn',label:'合計',num:true},{k:'days',label:'應出勤天數',num:true},{k:'rate',label:'異常率(/百人日)',num:true,d:2},{k:'pt',label:'標記',html:v=>v?stBadge('warn',v):''}]}); });
+  if(k===4) openModal('績效表現明細',ctx=>{
+    const rows=[]; for(const d of R.depts) for(const q of R.quarters){ const x=R.perfDQ.get(d+'|'+q); if(x) rows.push({dept:d,yq:q,n:x.n,score:x.avgScore,rate:x.avgRate,below90:x.below90,status:x.avgRate>=1?'good':x.avgRate>=0.95?'warn':'crit'}); }
+    mTable(ctx,{title:'部門 × 季度 績效與達成率',file:'部門季度績效',rows,columns:[{k:'dept',label:'部門'},{k:'yq',label:'季度'},{k:'n',label:'筆數',num:true},{k:'score',label:'平均績效',num:true,d:2},{k:'rate',label:'平均達成率',num:true,fmt:v=>pct(v)},{k:'below90',label:'達成率<90% 人數',num:true},stCol()]}); });
+  if(k===5) openModal('部門效能評分排名',ctx=>{
+    mTable(ctx,{title:'效能評分與分項分數',file:'部門效能評分',sortK:'score',sortDir:-1,rows:R.scores.map(r=>({...r,sg:r.sub.gap,so:r.sub.ot,sa:r.sub.abn,sc:r.sub.ach,tagsT:r.tags.map(t=>t[0]).join('、'),pri:r.priority?'優先檢視':''})),
+      columns:[{k:'rank',label:'排名',num:true},{k:'dept',label:'部門'},{k:'score',label:'效能評分',num:true,d:1},{k:'sg',label:'缺口率分',num:true,d:1},{k:'gapRate',label:'缺口率',num:true,fmt:v=>pct(v)},{k:'so',label:'加班分',num:true,d:1},{k:'ot',label:'平均加班',num:true,d:2},{k:'sa',label:'異常率分',num:true,d:1},{k:'abnRate',label:'異常率',num:true,d:2},{k:'sc',label:'未達成分',num:true,d:1},{k:'ach',label:'達成率',num:true,fmt:v=>pct(v)},{k:'tagsT',label:'診斷標籤'},{k:'pri',label:'檢視',html:v=>v?stBadge('crit',v):''}]}); });
+}
+
+/* ---------- 主流程 ---------- */
+function update(){ M=compute(F); renderAll(); }
+function renderAll(){
+  for(const k in CHARTS) delete CHARTS[k];
+  renderKPIs(); renderS1(); renderS2(); renderS3(); renderS4(); renderS5();
+  const notes=[]; if(F.grades.size||F.type) notes.push('編制分析（核定／實際）不受職級與雇用型態篩選影響。');
+  if(M.hcMulti) notes.push(`編制分析採所選最新年度 ${M.hcYear}。`);
+  if(M.cmp) notes.push(`KPI 比較：${M.cmp.label}（同月份／同季度）。`);
+  const fn=$('#fNote'); if(fn) fn.textContent=notes.join(' ');
+}
+function loadData(sheets, label){
+  const D=normalize(sheets);
+  if(!D.emp&&!D.att&&!D.perf&&!D.hc){ $('#loadMsg').innerHTML=`${stBadge('crit','無法辨識')} 找不到可辨識的工作表，請確認欄位名稱。`; return; }
+  DATA=D; F=emptyFilters(); RADAR_SEL=null; for(const k in HIDDEN) delete HIDDEN[k];
+  $('#welcome').hidden=true; $('#nav').hidden=false; $$('section.sec').forEach(s=>s.hidden=false);
+  renderHealth(); renderFilters(); update();
+  $('#loadMsg').innerHTML=`${stBadge('good','已載入')} ${esc(label)}：${['emp','att','perf','hc'].filter(t=>D[t]).map(t=>`${DEFS[t].label} ${f0(D[t].length)} 筆`).join('、')}`;
+}
+async function handleFiles(fileList){
+  const files=[...fileList];   // 先複製，避免 input 清空後 FileList 失效
+  const msg=$('#loadMsg'); msg.textContent='解析中…';
+  try{
+    const sheets=[];
+    for(const f of files){
+      const buf=await f.arrayBuffer();   // FileReader 等價：讀入 ArrayBuffer
+      if(/\.csv$/i.test(f.name)) sheets.push({name:f.name.replace(/\.csv$/i,''),rows:parseCsv(decodeText(buf)),date1904:false});
+      else if(/\.xlsx$/i.test(f.name)) sheets.push(...await parseXlsx(buf));
+      else throw new Error(`不支援的檔案類型：${f.name}（僅支援 .xlsx / .csv）`);
+    }
+    loadData(sheets,[...files].map(f=>f.name).join('、'));
+  }catch(err){ console.error(err); msg.innerHTML=`${stBadge('crit','錯誤')} ${esc(err.message||err)}`; }
+}
+
+/* ---------- 範例資料（6 部門 × 3 個月，純虛構）---------- */
+function sampleSheets(){
+  let seed=20260101; const rnd=()=>{ seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296; };
+  const depts=[['研發部',6,7,7,16],['業務部',5,5,5,9],['製造部',7,9,8,22],['客服部',4,5,4,11],['資訊部',3,3,3,15],['行政部',3,3,3,5]];
+  const grades=['專員','專員','資深專員','組長','經理'];
+  const emp=[['員工代碼','姓名','部門','職級','到職日期','雇用型態','員工狀態']], att=[['年月','年度','月份','員工代碼','部門','應出勤天數','加班時數','遲到次數','早退次數','異常缺勤次數','出勤異常合計']];
+  const perf=[['年度','年度季度','員工代碼','部門','職級','績效評分(1-5)','目標值','實際值','目標達成率']], hc=[['年度','部門','核定編制人數','基準在職人數','編制差額(實際-核定)','編制資料來源']];
+  let n=0;
+  for(const [d,size,ap26,ap25,ot] of depts){
+    hc.push([2025,d,ap25,size,size-ap25,'範例編制表']); hc.push([2026,d,ap26,size,size-ap26,'範例編制表']);
+    for(let i=0;i<size;i++){ n++; const id='S'+String(n).padStart(3,'0'), g=grades[Math.min(i,4)];
+      emp.push([id,`示範員工${String(n).padStart(2,'0')}`,d,g,40000+Math.floor(rnd()*6000),i===size-1&&size>4?'約聘':'正職','在職']);
+      ['01','02','03'].forEach((m,k)=>{ const late=rnd()<0.35?Math.floor(rnd()*4):0, early=rnd()<0.15?1:0, ab=rnd()<0.1?1:0; let o=Math.max(0,+(ot+(rnd()-0.5)*12).toFixed(1)); if(d==='製造部'&&i===0&&k===1) o=48.5;
+        att.push([`2026-${m}`,2026,+m,id,d,20+Math.floor(rnd()*3),o,late,early,ab,late+early+ab+(n===5&&k===0?1:0)]); });
+      const tgt=100, act=+(85+rnd()*25-(d==='製造部'?6:0)).toFixed(1);
+      perf.push([2026,'2026-Q1',id,d,g,+(3+rnd()*1.6).toFixed(1),tgt,act,+(act/tgt).toFixed(3)]); }
+  }
+  emp.push(['S099','示範員工99','製造部','專員',43000,'正職','離職']);
+  return [{name:'員工主檔',rows:emp},{name:'每月工時出勤',rows:att},{name:'季度績效',rows:perf},{name:'部門編制',rows:hc}];
+}
+
+/* ---------- 事件繫結 ---------- */
+$('#btnFile').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{ if(e.target.files.length) handleFiles(e.target.files); e.target.value=''; };
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop',e=>{ if(e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+window.addEventListener('dragover',e=>e.preventDefault()); window.addEventListener('drop',e=>e.preventDefault());
+$('#btnSample').onclick=()=>loadData(sampleSheets(),'範例資料');
+$('#btnReset').onclick=resetFilters;
+$('#kpis').addEventListener('click',e=>{ const b=e.target.closest('[data-kpi]'); if(b) openKpi(+b.dataset.kpi); });
+$('#weights').addEventListener('input',e=>{ const k=e.target.dataset.w; if(!k) return; W[k]=+e.target.value; const tw=sum(Object.values(W));
+  if(!tw){ W[k]=1; e.target.value=1; }
+  if(!DATA){ renderWeights(); return; }
+  M=compute(F); renderKPIs(); renderS5(); });
+$('#btnW').onclick=()=>{ W={...DEFAULT_W}; if(DATA){ M=compute(F); renderKPIs(); renderS5(); } else renderWeights(); };
+function setTheme(t){ document.documentElement.dataset.theme=t; const b=$('#btnTheme'); b.textContent= t==='dark'?'☀️ 淺色模式':'🌙 深色模式'; b.setAttribute('aria-pressed',t==='dark'); try{ localStorage.setItem('hrm-theme',t);}catch(e){}
+  Object.values(CHARTS).forEach(fn=>fn()); }
+$('#btnTheme').onclick=()=>setTheme(isDark()?'light':'dark');
+try{ const t=localStorage.getItem('hrm-theme'); if(t) setTheme(t); else if(matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark'); }catch(e){}
+let lastW=innerWidth, rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(Math.abs(innerWidth-lastW)<8) return; lastW=innerWidth; Object.values(CHARTS).forEach(fn=>fn()); },150); });
+renderWeights();
+</script>
+</body>
+</html>

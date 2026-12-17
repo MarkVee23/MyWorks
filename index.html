@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>我的網頁作品集 | Mobile Portfolio</title>
+  <title>我的AI Coding網頁作品集 | Mobile Portfolio</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -100,7 +100,7 @@
         <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-rose-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-indigo-500/20">
           M
         </span>
-        <span class="font-bold text-base tracking-tight text-white">我的網頁作品集</span>
+        <span class="font-bold text-base tracking-tight text-white">我的AI Coding網頁作品集</span>
       </a>
 
       <!-- Quick Nav Links -->
@@ -166,14 +166,6 @@
               <i class="fa-solid fa-check text-indigo-400 mr-1"></i>數據與流程分析
             </span>
           </div>
-
-          <!-- Quick Action -->
-          <div class="pt-3">
-            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web/index.html" target="_blank" class="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 text-white hover:from-indigo-500 hover:to-indigo-600 shadow-md shadow-indigo-600/30 transition-all">
-              <span>檢視完整個人形象官網</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
         </div>
       </div>
     </div>
@@ -191,7 +183,7 @@
         作品目錄
       </h2>
       <p class="text-xs sm:text-sm text-slate-400 mt-1">
-        精選 18 項專案與互動作品，點選分類或搜尋關鍵字即時瀏覽。
+        精選 25 項專案與互動作品，點選分類或搜尋關鍵字即時瀏覽。
       </p>
     </div>
 
@@ -217,14 +209,14 @@
         <button onclick="filterCategory('flagship')" data-cat="flagship" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
           👑 旗艦作品 (<span id="count-flagship">0</span>)
         </button>
+        <button onclick="filterCategory('tools')" data-cat="tools" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
+          🛠️ 實用工具 (<span id="count-tools">0</span>)
+        </button>
         <button onclick="filterCategory('web')" data-cat="web" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
           🌐 網頁專案 (<span id="count-web">0</span>)
         </button>
         <button onclick="filterCategory('games')" data-cat="games" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
           🎮 互動遊戲 (<span id="count-games">0</span>)
-        </button>
-        <button onclick="filterCategory('tools')" data-cat="tools" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
-          🛠️ 實用工具 (<span id="count-tools">0</span>)
         </button>
         <button onclick="filterCategory('diagrams')" data-cat="diagrams" class="pill-btn whitespace-nowrap px-3.5 py-2 rounded-xl font-medium border border-slate-700 bg-slate-800 text-slate-300 transition-all">
           📊 架構圖表 (<span id="count-diagrams">0</span>)
@@ -350,8 +342,8 @@
         </div>
       </article>
 
-      <!-- Flagship Project Card 2: 咖啡廳AI營運管理系統 -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-amber-500/40 shadow-xl shadow-amber-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="咖啡廳 AI 營運管理系統 營運預測 人流推估 空間設計 自動排班 POS 即時營收 營運成本 菜單備料 分店比較 AI營運洞察 Vercel 旗艦">
+      <!-- Flagship Project Card 2: 餐飲類AI營運管理系統 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-amber-500/40 shadow-xl shadow-amber-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="餐飲類 餐飲 咖啡廳 AI 營運管理系統 營運預測 人流推估 空間設計 自動排班 POS 即時營收 營運成本 菜單備料 分店比較 AI營運洞察 Vercel 旗艦">
         <!-- Featured Glow -->
         <div class="absolute -right-20 -top-20 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -377,7 +369,7 @@
             </div>
             <div>
               <h3 class="font-extrabold text-white text-lg sm:text-xl tracking-tight leading-snug">
-                咖啡廳AI營運管理系統
+                餐飲類AI營運管理系統
               </h3>
               <p class="text-xs sm:text-sm text-amber-300/90 font-medium mt-0.5">
                 開店選址人流推估 · 空間設計 · 智慧排班與多店營運 AI 預測
@@ -452,6 +444,622 @@
             <a href="https://cafe-twin-green.vercel.app/" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-600/30 transition-all active:scale-[0.98]">
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
               <span>打開作品 (Live Demo)</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 21: HRM 人才運用分析儀表板 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="HRM 人資 人才 人力配置 編制 加班 工時 出勤 異常 績效 目標達成率 人力效能 熱力圖 雷達圖 儀表板 Excel CSV 離線 SVG DecompressionStream">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-sky-950 via-slate-900 to-sky-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200 border border-sky-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+            <span class="text-[10px] text-slate-300 bg-slate-900/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
+              100% 離線
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">HRM 人才運用分析儀表板</h3>
+              <p class="text-[11px] text-sky-200">人力配置、加班、出勤與績效五大分析</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              拖放人資 Excel 或 CSV，自動辨識員工主檔、工時出勤、季度績效與部門編制，產出人力配置缺口、加班熱力圖、出勤異常排行、績效矩陣與可調權重的人力效能綜合評分，並給出部門診斷標籤與自動洞察。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">SVG Data Visualization</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Compression Streams API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">File API / FileReader</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Drag and Drop API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">LocalStorage API</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                人資月報與年度人力規劃、部門編制缺口檢視、加班與出勤風險預警、績效面談前的數據準備。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/HRM%E4%BA%BA%E6%89%8D%E9%81%8B%E7%94%A8%E5%88%86%E6%9E%90%E5%84%80%E8%A1%A8%E6%9D%BF.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-sky-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 16: 離線版簡報套版工具 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="PPTX POTX PowerPoint 簡報 套版 模板 Markdown 文稿 講稿 清贅字 離線 OOXML Compression Streams Blob File API 拖放 Drag and Drop">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-orange-950 via-slate-900 to-orange-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/30 text-orange-200 border border-orange-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+            <span class="text-[10px] text-slate-300 bg-slate-900/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
+              100% 離線
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-file-powerpoint"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">離線版簡報套版工具</h3>
+              <p class="text-[11px] text-orange-200">文稿一鍵轉 Markdown 並套版輸出 PPTX</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              把口語講稿或書面文稿自動清除贅字、整理成 Markdown 大綱，再套用公司 PPTX／POTX 模板的版面與字型，一鍵下載可直接編輯的 PowerPoint。模板解析與檔案產生全在瀏覽器內完成，資料不會上傳。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Compression Streams API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">DOMParser (OOXML)</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Blob &amp; URL API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Drag and Drop API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">IndexedDB</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                會議講稿快速成簡報、企業統一品牌模板出稿、內網或機密環境下的離線簡報製作。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E9%9B%A2%E7%B7%9A%E7%89%88%E7%B0%A1%E5%A0%B1%E5%A5%97%E7%89%88%E5%B7%A5%E5%85%B7.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-orange-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 17: Excel 智慧套表中心 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Excel 套表 模板 批次產生 報價單 表單 ExcelJS JSZip ZIP 欄位對應 離線">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-emerald-950 via-slate-900 to-emerald-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+            <span class="text-[10px] text-slate-300 bg-slate-900/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
+              100% 離線
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-file-excel"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">Excel 智慧套表中心</h3>
+              <p class="text-[11px] text-emerald-200">資料批次套用 Excel 模板並打包下載</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              上傳資料檔與 Excel 模板，透過儲存格與標籤對應、自動辨識欄位與明細重複列設定，一次批次產生上百份格式一致的 Excel 文件，並依檔名規則分批打包成 ZIP，附錯誤報告供檢核。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">ExcelJS</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">JSZip</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">File API / FileReader</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Blob &amp; URL API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">LocalStorage API</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                報價單、出貨單、薪資條等大量表單批次產出，行政與業務文件標準化作業。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/Excel%20%E6%99%BA%E6%85%A7%E5%A5%97%E8%A1%A8%E4%B8%AD%E5%BF%83_%E5%96%AE%E6%AA%94%E7%89%88.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 18: Excel 樞紐分析工作台 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Excel 樞紐 Pivot 銷售 儀表板 報表 SheetJS Chart.js IndexedDB 跨月比較 離線">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-teal-950 via-slate-900 to-teal-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/30 text-teal-200 border border-teal-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+            <span class="text-[10px] text-slate-300 bg-slate-900/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
+              100% 離線
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-table-cells"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">Excel 樞紐分析工作台</h3>
+              <p class="text-[11px] text-teal-200">匯入 Excel 即時生成樞紐與銷售儀表板</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              匯入一或多份 Excel 後自動產生銷售總覽、區域與產品類別分析、趨勢圖與跨月比較，並可自訂列、欄、數值與彙總方式建立樞紐表。支援日期篩選、資料品質檢查與 JSON 備份還原。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">SheetJS (xlsx)</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Chart.js API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">HTML5 Canvas API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">IndexedDB</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Drag and Drop API</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                業務週報月報、銷售區域與產品績效分析、跨月營收比較與主管簡報素材準備。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/Excel%20%E6%A8%9E%E7%B4%90%E5%B7%A5%E5%85%B7.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-teal-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 19: Excel 智慧合併與彙整中心 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Excel 合併 彙整 多檔 垂直合併 水平合併 分類彙總 去重 資料清洗 SheetJS 離線">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-green-950 via-slate-900 to-green-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-green-500/30 text-green-200 border border-green-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+            <span class="text-[10px] text-slate-300 bg-slate-900/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
+              100% 離線
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-object-group"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">Excel 智慧合併與彙整中心</h3>
+              <p class="text-[11px] text-green-200">多檔垂直、水平、分類與分頁四種合併</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              一次匯入多份 Excel，四步驟完成合併：可選垂直追加、依鍵值水平配對、分類彙總統計或保留分頁整併，並內建去空白、略過空白列、保留來源與重複資料去除等清洗選項，最後匯出整合報表。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">SheetJS (xlsx)</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">File API / FileReader</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Blob &amp; URL API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Drag and Drop API</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                各分店或部門報表彙整、多期資料串接、跨系統匯出檔整併與資料清洗。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/Excel-merger%E5%90%88%E4%BD%B5%E5%BD%99%E6%95%B4.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-green-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 20: Excel 自動分析與差異比對 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Excel 差異比對 比對 Diff 主鍵 缺漏值 健檢 資料品質 合併 去重 SheetJS">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-lime-950 via-slate-900 to-lime-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-lime-500/30 text-lime-200 border border-lime-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-code-compare"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">Excel 自動分析與差異比對</h3>
+              <p class="text-[11px] text-lime-200">兩版 Excel 差異比對與欄位健檢</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              指定主鍵即可比對新舊兩份 Excel，標出新增、刪除與修改的資料列與欄位，並提供忽略空白、大小寫與數值誤差等容錯選項。另含欄位統計與缺漏值健檢、多檔合併去重，結果可一鍵匯出 .xlsx。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">SheetJS (xlsx)</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">File API / FileReader</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Drag and Drop API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Tailwind CSS</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                價目表與庫存版本核對、名單更新前後差異確認、資料交付前的品質健檢。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/Excel%20%E8%87%AA%E5%8B%95%E5%88%86%E6%9E%90%E8%88%87%E5%B7%AE%E7%95%B0%E6%AF%94%E5%B0%8D%E5%B7%A5%E5%85%B7.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-lime-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 10: B2B 業務讓利 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Chart.js Canvas Clipboard Tailwind CSS B2B 業務 談判 報價 讓利">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-blue-950 via-slate-900 to-indigo-800 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/30 text-blue-200 border border-blue-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-handshake"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">B2B 讓利交換條件產生器</h3>
+              <p class="text-[11px] text-blue-200">Give & Get 業務談判與錨定報價</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              專為 B2B 業務談判與專案銷售打造的策略工具。將抽象的讓利條件（如付款天數、案例分享、採購量）結構化量化，快速計算交換籌碼與錨定報價，守住專案毛利底線。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">HTML5 Canvas API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Chart.js API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Clipboard API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Tailwind CSS</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                企業大客戶專案議價、業務主管合約審核、銷售團隊談判沙盤推演與籌碼計算。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/B2B%E6%A5%AD%E5%8B%99%E8%AE%93%E5%88%A9.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 11: MOPS 財報數據智慧解析 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Chart.js Canvas Tailwind CSS 財報 MOPS 股票 損益 財務分析">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-emerald-950 via-slate-900 to-teal-800 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">MOPS 財報數據解析 Dashboard</h3>
+              <p class="text-[11px] text-emerald-200">公開資訊觀測站財務指標視覺化</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              台灣公開資訊觀測站 (MOPS) 財務報表速查儀表板。將複雜的損益表、毛利率、營業利益率與資產負債結構化視覺化，直觀呈現企業經營體質趨勢，輔助投資與商業決策。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Chart.js API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">HTML5 Canvas API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">DOM API</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                台股上市公司財務數據分析、商業競品研究、投資組合體質健檢與基本面分析。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E5%85%AC%E9%96%8B%E8%B3%87%E8%A8%8A%E8%A7%80%E6%B8%AC%E7%AB%99:%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 12: 企業資料去識別化中心 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Web Crypto Blob 資安 個資 去識別化 脫敏 合規">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-slate-950 via-slate-900 to-cyan-800 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">企業資料去識別化中心</h3>
+              <p class="text-[11px] text-cyan-200">資安與個資法規脫敏工作台</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              針對資安與個人資料保護法規設計的高效資料脫敏工具。支援常見敏感欄位（姓名、身分證、電話、地址）遮蔽、Hash 雜湊加密與偽名替換，並可匯出安全格式以供後續使用。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Web Crypto API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Blob & URL API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">DOM API</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                企業內訓數據隱私準備、第三方協力廠商資料交換、AI 模型訓練前資料脫敏與審計合規。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E4%BC%81%E6%A5%AD%E8%B3%87%E6%96%99%E5%8E%BB%E8%AD%98%E5%88%A5%E5%8C%96%E4%B8%AD%E5%BF%83.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-cyan-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 13: 個資假名化工具 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Web Crypto File API RequestAnimationFrame 假名化 隱私工程 資安">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-indigo-950 via-slate-900 to-purple-800 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/30 text-purple-200 border border-purple-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-wrench mr-1"></i>實用工具
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">個資假名化工具</h3>
+              <p class="text-[11px] text-purple-200">大容量數據隱私工程與假名轉換</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              專注於批次數據假名化處理的隱私工程工具。支援大容量文字檔案載入，運用密碼學雜湊演算法將敏感識別碼轉化為不可逆或可逆假名，確保資料分析時完全符合隱私安全要求。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Web Crypto API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">File API / FileReader</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">RequestAnimationFrame</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                醫療大數據研究、金融業匿名測試資料準備、學術問卷匿名化處理與 GDPR 合規實踐。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E5%80%8B%E8%B3%87%E5%81%87%E5%90%8D%E5%8C%96%E5%B7%A5%E5%85%B7.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-purple-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
             </a>
           </div>
         </div>
@@ -820,6 +1428,71 @@
         </div>
       </article>
 
+      <!-- Card 22: ROYAL FLUSH 尊爵德州撲克 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="games" data-tags="德州撲克 撲克 Poker ROYAL FLUSH 尊爵 線上對戰 AI 對戰 難度 包廂 連線 多人 語音 開麥 虛擬籌碼 Firebase Firestore PeerJS WebRTC 遊戲">
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="h-32 bg-gradient-to-tr from-red-950 via-slate-900 to-red-700 p-4 relative flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/30 text-red-200 border border-red-400/30 backdrop-blur-sm">
+              <i class="fa-solid fa-gamepad mr-1"></i>互動遊戲
+            </span>
+            <span class="text-[10px] text-slate-300 bg-slate-900/60 px-2 py-0.5 rounded-md backdrop-blur-sm">
+              Live 連線對戰
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
+              <i class="fa-solid fa-diamond"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">尊爵德州撲克 ROYAL FLUSH</h3>
+              <p class="text-[11px] text-red-200">AI 對戰 · 包廂連線 · 即時語音</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              以虛擬籌碼進行的線上德州撲克。一個人也能玩，選好難度就能直接和 AI 對戰；想揪朋友時，由主揪開設包廂，朋友輸入包廂號碼即可加入連線對戰，還能開麥克風即時語音討論。
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-700/60">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Firebase Firestore</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Firebase Auth</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">PeerJS (WebRTC)</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">MediaDevices getUserMedia</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Web Audio API</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Tailwind CSS</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300">
+                朋友線上聚會同樂、遠距團隊破冰活動，或一個人隨時找 AI 練牌。
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a href="https://markvee23.github.io/royal-flush-poker/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-red-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
+              <span>打開作品 (Live)</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+
       <!-- Card 6: 珍珠奶茶經營大亨 -->
       <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="games" data-tags="LocalStorage Alpine.js Tailwind CSS 珍奶 模擬經營 遊戲 創業">
         <!-- Visual Card Header / Thumbnail Banner -->
@@ -1057,243 +1730,6 @@
         </div>
       </article>
 
-      <!-- Card 10: B2B 業務讓利 -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Chart.js Canvas Clipboard Tailwind CSS B2B 業務 談判 報價 讓利">
-        <!-- Visual Card Header / Thumbnail Banner -->
-        <div class="h-32 bg-gradient-to-tr from-blue-950 via-slate-900 to-indigo-800 p-4 relative flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/30 text-blue-200 border border-blue-400/30 backdrop-blur-sm">
-              <i class="fa-solid fa-wrench mr-1"></i>實用工具
-            </span>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
-              <i class="fa-solid fa-handshake"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">B2B 讓利交換條件產生器</h3>
-              <p class="text-[11px] text-blue-200">Give & Get 業務談判與錨定報價</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Body Content -->
-        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-          <div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              專為 B2B 業務談判與專案銷售打造的策略工具。將抽象的讓利條件（如付款天數、案例分享、採購量）結構化量化，快速計算交換籌碼與錨定報價，守住專案毛利底線。
-            </p>
-          </div>
-
-          <div class="space-y-3 pt-2 border-t border-slate-700/60">
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">HTML5 Canvas API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Chart.js API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Clipboard API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Tailwind CSS</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
-                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
-              </div>
-              <p class="text-[11px] text-slate-300">
-                企業大客戶專案議價、業務主管合約審核、銷售團隊談判沙盤推演與籌碼計算。
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/B2B%E6%A5%AD%E5%8B%99%E8%AE%93%E5%88%A9.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-blue-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
-              <span>打開作品</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 11: MOPS 財報數據智慧解析 -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Chart.js Canvas Tailwind CSS 財報 MOPS 股票 損益 財務分析">
-        <!-- Visual Card Header / Thumbnail Banner -->
-        <div class="h-32 bg-gradient-to-tr from-emerald-950 via-slate-900 to-teal-800 p-4 relative flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 backdrop-blur-sm">
-              <i class="fa-solid fa-wrench mr-1"></i>實用工具
-            </span>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
-              <i class="fa-solid fa-chart-line"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">MOPS 財報數據解析 Dashboard</h3>
-              <p class="text-[11px] text-emerald-200">公開資訊觀測站財務指標視覺化</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Body Content -->
-        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-          <div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              台灣公開資訊觀測站 (MOPS) 財務報表速查儀表板。將複雜的損益表、毛利率、營業利益率與資產負債結構化視覺化，直觀呈現企業經營體質趨勢，輔助投資與商業決策。
-            </p>
-          </div>
-
-          <div class="space-y-3 pt-2 border-t border-slate-700/60">
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Chart.js API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">HTML5 Canvas API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">DOM API</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
-                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
-              </div>
-              <p class="text-[11px] text-slate-300">
-                台股上市公司財務數據分析、商業競品研究、投資組合體質健檢與基本面分析。
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E5%85%AC%E9%96%8B%E8%B3%87%E8%A8%8A%E8%A7%80%E6%88%88%E7%AB%99:%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
-              <span>打開作品</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 12: 企業資料去識別化中心 -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Web Crypto Blob 資安 個資 去識別化 脫敏 合規">
-        <!-- Visual Card Header / Thumbnail Banner -->
-        <div class="h-32 bg-gradient-to-tr from-slate-950 via-slate-900 to-cyan-800 p-4 relative flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 backdrop-blur-sm">
-              <i class="fa-solid fa-wrench mr-1"></i>實用工具
-            </span>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
-              <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">企業資料去識別化中心</h3>
-              <p class="text-[11px] text-cyan-200">資安與個資法規脫敏工作台</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Body Content -->
-        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-          <div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              針對資安與個人資料保護法規設計的高效資料脫敏工具。支援常見敏感欄位（姓名、身分證、電話、地址）遮蔽、Hash 雜湊加密與偽名替換，並可匯出安全格式以供後續使用。
-            </p>
-          </div>
-
-          <div class="space-y-3 pt-2 border-t border-slate-700/60">
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Web Crypto API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Blob & URL API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">DOM API</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
-                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
-              </div>
-              <p class="text-[11px] text-slate-300">
-                企業內訓數據隱私準備、第三方協力廠商資料交換、AI 模型訓練前資料脫敏與審計合規。
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E4%BC%81%E6%A5%AD%E8%B3%87%E6%96%99%E5%8E%BB%E8%AD%98%E5%88%A5%E5%8C%96%E4%B8%AD%E5%BF%83.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-cyan-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
-              <span>打開作品</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 13: 個資假名化工具 -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="tools" data-tags="Web Crypto File API RequestAnimationFrame 假名化 隱私工程 資安">
-        <!-- Visual Card Header / Thumbnail Banner -->
-        <div class="h-32 bg-gradient-to-tr from-indigo-950 via-slate-900 to-purple-800 p-4 relative flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/30 text-purple-200 border border-purple-400/30 backdrop-blur-sm">
-              <i class="fa-solid fa-wrench mr-1"></i>實用工具
-            </span>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white text-lg backdrop-blur-sm">
-              <i class="fa-solid fa-user-shield"></i>
-            </div>
-            <div>
-              <h3 class="font-bold text-white text-base leading-snug line-clamp-1">個資假名化工具</h3>
-              <p class="text-[11px] text-purple-200">大容量數據隱私工程與假名轉換</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Body Content -->
-        <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-          <div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              專注於批次數據假名化處理的隱私工程工具。支援大容量文字檔案載入，運用密碼學雜湊演算法將敏感識別碼轉化為不可逆或可逆假名，確保資料分析時完全符合隱私安全要求。
-            </p>
-          </div>
-
-          <div class="space-y-3 pt-2 border-t border-slate-700/60">
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Web Crypto API</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">File API / FileReader</span>
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">RequestAnimationFrame</span>
-              </div>
-            </div>
-
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
-                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
-              </div>
-              <p class="text-[11px] text-slate-300">
-                醫療大數據研究、金融業匿名測試資料準備、學術問卷匿名化處理與 GDPR 合規實踐。
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-2">
-            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web%20tools/%E5%80%8B%E8%B3%87%E5%81%87%E5%90%8D%E5%8C%96%E5%B7%A5%E5%85%B7.html" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-purple-600 text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700 transition-all active:scale-[0.98]">
-              <span>打開作品</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
-          </div>
-        </div>
-      </article>
-
       <!-- Card 14: AI PM 履歷網站架構與成果圖 -->
       <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between" data-category="diagrams" data-tags="PNG Image 資訊架構 IA 專案管理 數據指標 成果圖">
         <!-- Visual Card Header / Thumbnail Banner -->
@@ -1444,7 +1880,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-800/80 py-8 px-4 text-center text-xs text-slate-500">
-    <p class="mb-1">© 2026 Mark Hsu · 我的網頁作品集</p>
+    <p class="mb-1">© 2026 Mark Hsu · 我的AI Coding網頁作品集</p>
     <p class="text-[11px] text-slate-600">Mobile-First Responsive Design · Built with Vibe Coding</p>
   </footer>
 

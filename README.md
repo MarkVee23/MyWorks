@@ -1,4 +1,4 @@
-# 我的網頁作品集 | Web Portfolio
+# 我的AI Coding網頁作品集 | Web Portfolio
 
 > 跨界創新 · 數據驅動 · AI 落地實踐  
 > 具備生醫背景、To B / To C 業務談判、影音自媒體操盤與 PMP 專案落地思維的跨界 PM 作品展示集。
@@ -34,13 +34,47 @@
     3. 📍 新地點即時定位搜尋，自動篩選兼顧飲食目標的周邊餐廳與餐點。
   * **使用技術**：Multimodal AI Vision API, Google Maps & Places API, Geolocation API, Vercel Deployment, Fetch / RESTful API。
 
-* **[咖啡廳AI營運管理系統](https://cafe-twin-green.vercel.app/)**
+* **[餐飲類AI營運管理系統](https://cafe-twin-green.vercel.app/)**
   * **簡介**：專為咖啡廳連鎖與創業經營打造的 AI 營運預測與管理系統，涵蓋開店選址與門市全流程營運。
   * **核心功能**：
     1. 📍 開店位置人流推估與空間設計規劃。
     2. 🧾 人力自動排班、POS 即時營收數據、營運成本與菜單備料管理。
     3. 📊 跨分店績效比較與 AI 營運洞察預測。
   * **使用技術**：*（待補充）*
+
+---
+
+### 🛠️ 實用工具 (Web Tools)
+1. **HRM 人才運用分析儀表板**
+   * 拖放人資 Excel／CSV 自動辨識主檔、出勤、績效與編制，產出人力配置缺口、加班熱力圖、出勤異常排行、績效矩陣與可調權重的人力效能評分及自動洞察。
+   * *使用技術*：SVG Data Visualization, Compression Streams API, File API / FileReader, Drag and Drop API, LocalStorage API。
+2. **離線版簡報套版工具**
+   * 口語講稿或書面文稿自動清贅字並轉成 Markdown 大綱，套用 PPTX／POTX 模板版面與字型後一鍵下載 PowerPoint；全程在瀏覽器內離線處理，資料不上傳。
+   * *使用技術*：Compression Streams API, DOMParser (OOXML), Blob & URL API, Drag and Drop API, IndexedDB。
+3. **Excel 智慧套表中心**
+   * 資料檔批次套用 Excel 模板，支援儲存格／標籤對應、自動辨識欄位與明細重複列，依檔名規則分批打包 ZIP 並附錯誤報告。
+   * *使用技術*：ExcelJS, JSZip, File API / FileReader, Blob & URL API, LocalStorage API。
+4. **Excel 樞紐分析工作台**
+   * 匯入 Excel 自動生成銷售總覽、區域／產品分析、趨勢與跨月比較，可自訂樞紐表並以 JSON 備份還原。
+   * *使用技術*：SheetJS (xlsx), Chart.js API, HTML5 Canvas API, IndexedDB, Drag and Drop API。
+5. **Excel 智慧合併與彙整中心**
+   * 多份 Excel 四步驟合併：垂直追加、鍵值水平配對、分類彙總、分頁整併，內建資料清洗與去重後匯出報表。
+   * *使用技術*：SheetJS (xlsx), File API / FileReader, Blob & URL API, Drag and Drop API。
+6. **Excel 自動分析與差異比對**
+   * 依主鍵比對新舊兩份 Excel 的新增／刪除／修改，含容錯選項、欄位統計與缺漏值健檢、多檔合併去重，可匯出 .xlsx。
+   * *使用技術*：SheetJS (xlsx), File API / FileReader, Drag and Drop API, Tailwind CSS。
+7. **B2B 讓利交換條件 (Give & Get) ＆ 報價產生器**
+   * 將抽象讓利條件結構化量化，快速計算交換籌碼與錨定報價，守住專案毛利。
+   * *使用技術*：HTML5 Canvas API, Chart.js API, Clipboard API, Tailwind CSS。
+8. **MOPS 財報數據智慧解析 Dashboard**
+   * 台灣公開資訊觀測站財務指標視覺化儀表板，輔助商業競品與基本面分析。
+   * *使用技術*：Chart.js API, HTML5 Canvas API, DOM API, Tailwind CSS。
+9. **企業資料去識別化中心**
+   * 針對資安與個資法規設計的高效資料脫敏工具，支援多欄位規則遮蔽與雜湊。
+   * *使用技術*：Web Crypto API, Blob & URL API, DOM API。
+10. **個資假名化工具 (Data Pseudonymization)**
+   * 批次數據假名化隱私工程工具，運用密碼學雜湊演算法保護敏感識別碼。
+   * *使用技術*：Web Crypto API, File API / FileReader, RequestAnimationFrame。
 
 ---
 
@@ -67,34 +101,21 @@
 ---
 
 ### 🎮 互動遊戲 (Interactive Games)
-1. **珍珠奶茶經營大亨 - MVP**
+1. **[🃏 尊爵德州撲克 ROYAL FLUSH](https://markvee23.github.io/royal-flush-poker/)**
+   * 以虛擬籌碼進行的線上德州撲克：單人可選難度與 AI 對戰；主揪開設包廂，朋友輸入包廂號碼即可連線對戰，並可開麥克風即時語音討論。
+   * *使用技術*：Firebase Firestore, Firebase Auth, PeerJS (WebRTC), MediaDevices getUserMedia, Web Audio API, Tailwind CSS。
+2. **珍珠奶茶經營大亨 - MVP**
    * 手搖飲品創業主題經營模擬遊戲，自主調配原料、定價並挑戰營收最大化。
    * *使用技術*：LocalStorage API, Alpine.js Reactive Engine, Tailwind CSS。
-2. **星語塔羅｜線上塔羅占卜**
+3. **星語塔羅｜線上塔羅占卜**
    * 沉浸式線上塔羅占卜，包含 78 張牌陣洗牌、抽牌動畫與完整正逆位中文解牌。
    * *使用技術*：Web Crypto API, Clipboard API, Fetch API。
-3. **幸運大抽獎 - 精品尊榮版**
+4. **幸運大抽獎 - 精品尊榮版**
    * 客製化獎項動態旋轉輪盤工具，具備真實物理減速運算與聲光回饋。
    * *使用技術*：HTML5 Canvas API, Web Audio API, RequestAnimationFrame, LocalStorage API。
-4. **楊大大飲料店 - 線上訂購系統**
+5. **楊大大飲料店 - 線上訂購系統**
    * 連鎖茶飲數位點單模擬系統，支援客製化甜度冰塊與即時購物車結帳計算。
    * *使用技術*：Fetch API, DOM State Management, Tailwind CSS。
-
----
-
-### 🛠️ 實用工具 (Web Tools)
-1. **B2B 讓利交換條件 (Give & Get) ＆ 報價產生器**
-   * 將抽象讓利條件結構化量化，快速計算交換籌碼與錨定報價，守住專案毛利。
-   * *使用技術*：HTML5 Canvas API, Chart.js API, Clipboard API, Tailwind CSS。
-2. **MOPS 財報數據智慧解析 Dashboard**
-   * 台灣公開資訊觀測站財務指標視覺化儀表板，輔助商業競品與基本面分析。
-   * *使用技術*：Chart.js API, HTML5 Canvas API, DOM API, Tailwind CSS。
-3. **企業資料去識別化中心**
-   * 針對資安與個資法規設計的高效資料脫敏工具，支援多欄位規則遮蔽與雜湊。
-   * *使用技術*：Web Crypto API, Blob & URL API, DOM API。
-4. **個資假名化工具 (Data Pseudonymization)**
-   * 批次數據假名化隱私工程工具，運用密碼學雜湊演算法保護敏感識別碼。
-   * *使用技術*：Web Crypto API, File API / FileReader, RequestAnimationFrame。
 
 ---
 
@@ -111,8 +132,10 @@
 * **Core Frontend**: HTML5, Modern JavaScript (ES6+), CSS3
 * **CSS Framework**: Tailwind CSS (CDN / Responsive Design)
 * **Reactive & State**: Alpine.js
+* **Data & File Processing**: SheetJS (xlsx), ExcelJS, JSZip
+* **Realtime & Backend**: Firebase (Firestore / Auth), PeerJS (WebRTC)
 * **Visual & Animation**: HTML5 Canvas API, Chart.js, Font Awesome, Google Fonts
-* **Web APIs**: Web Crypto API, Web Audio API, LocalStorage API, Geolocation API, Intersection Observer API, Fetch API, Clipboard API, File API
+* **Web APIs**: Web Crypto API, Web Audio API, LocalStorage API, Geolocation API, Intersection Observer API, Fetch API, Clipboard API, File API, Compression Streams API, IndexedDB, Drag and Drop API
 
 ---
 
