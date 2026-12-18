@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PM Studio｜AI 專案管理工作室</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">PM</span> PM Studio <small>AI 專案管理工作室</small></div>
+  <div class="proj-bar">
+    <select id="projectSelect" title="切換專案"></select>
+    <button class="btn ghost" id="btnNewProject">＋ 新專案</button>
+    <div class="menu">
+      <button class="btn ghost" id="btnMore">更多 ▾</button>
+      <div class="menu-list" id="moreMenu">
+        <button data-act="exportMd">匯出完整文件（Markdown）</button>
+        <button data-act="exportJson">備份專案（JSON）</button>
+        <button data-act="importJson">匯入專案（JSON）</button>
+        <button data-act="print">列印 / 另存 PDF（目前頁面）</button>
+        <button data-act="loadSample">載入範例：印刷產業訪談</button>
+        <button data-act="deleteProject" class="danger">刪除此專案</button>
+      </div>
+    </div>
+  </div>
+  <div id="saveStatus" class="save-status"></div>
+  <div id="aiStatus" class="ai-status">檢查 AI 狀態…</div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main id="main"></main>
+</div>
+<div id="overlay" class="overlay hidden">
+  <div class="overlay-box">
+    <div class="spinner"></div>
+    <div id="overlayTitle">AI 生成中…</div>
+    <div id="overlayDetail" class="muted"></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<input type="file" id="fileImport" accept="application/json" hidden>
+<script src="md.js"></script>
+<script src="schedule.js"></script>
+<script src="offline.js"></script>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -6,13 +6,13 @@
 ![Mobile First](https://img.shields.io/badge/Design-Mobile--First-indigo)
 ![Tech Stack](https://img.shields.io/badge/Tech-TailwindCSS%20%7C%20JS%20%7C%20Alpine-emerald)
 ![Status](https://img.shields.io/badge/Status-Completed-blue)
-![Author](https://img.shields.io/badge/Author-Mark%20(其祥)-rose)
+![Author](https://img.shields.io/badge/Author-Mark%20(Chi--Hsiang)-rose)
 
 ---
 
 ## 📌 關於作者 (About Mark)
 
-我是 **Mark (其祥)**，一位 AI 時代的專案 / 產品經理 (PM)。
+我是 **Mark (Chi-Hsiang)**，一位 AI 時代的專案 / 產品經理 (PM)。
 
 走過業務、行銷顧問、自媒體百萬流量操盤與餐飲品牌影音企劃，我習慣以專案經理視角釐清真實商業問題，並透過 **AI 協同開發（Vibe Coding）** 將創意與商業需求在極短週期內轉化為可互動、具備商業價值的 Web 原型與產品。
 
@@ -26,6 +26,15 @@
 本作品集以**手機優先（Mobile-First）**架構打造，提供即時分類篩選、關鍵字搜尋與獨立專案預覽。
 
 ### 🌟 核心個人旗艦作品 (Flagship Projects)
+* **PM Studio｜AI 專案管理工作室**（本地端工具，[離線體驗版](Vibe%20coding%20作品/Web/PM%20Studio/index.html)）
+  * **簡介**：專為專案經理打造的本地端 AI 專案管理工具。從需求訪談出發，依序生成專案企劃書、利害關係人、WBS、甘特圖、燃盡圖、範疇說明書、ITTO 與風險管理，每一步都能修改確認後再一鍵生成下一步。使用自己的 Claude API 金鑰即可啟用 AI，資料只存在自己的電腦。
+  * **核心功能**：
+    1. 💬 記錄多次需求訪談，AI 整理成 5W2H1E 專案企劃書與利害關係人名冊。
+    2. 🗂️ WBS 拆解至工作包，以關鍵路徑法（CPM）排出甘特圖，並依 Sprint 產生燃盡圖。
+    3. 🛡️ 產出範疇說明書與 ITTO，風險以 P×I 矩陣與 EMV 分析排序應對建議。
+  * **使用技術**：Claude API (Anthropic SDK), Node.js, Streaming (Fetch ReadableStream), CPM 關鍵路徑排程, SVG / Canvas 圖表, LocalStorage API。
+  * **線上體驗版**：以離線範本生成，可操作完整流程；AI 生成與 PDF 下載需在本機執行完整版。
+
 * **[AI SmartEat 個人飲食決策管理 Web App](https://smart-eating-drab.vercel.app)**
   * **簡介**：專為追求健康與體態目標者打造的 AI 飲食決策系統。結合多模態視覺辨識與地理定位演算法，拍照秒解熱量營養素並追蹤長週期趨勢；更可解析菜單或地圖定位探索周邊店家，智慧推薦最佳餐點組合。
   * **核心功能**：
@@ -163,4 +172,4 @@ open http://localhost:8080/
 
 ## 📄 License
 
-This repository is maintained by [Mark (其祥)](https://github.com/MarkVee23). All rights reserved.
+This repository is maintained by [Mark (Chi-Hsiang)](https://github.com/MarkVee23). All rights reserved.
