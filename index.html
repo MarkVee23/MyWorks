@@ -227,6 +227,121 @@
     <!-- Cards Grid (1 col on mobile, 2 col on tablet, 3 col on desktop) -->
     <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       
+      <!-- Flagship Project Card 3: PM Studio AI 專案管理工作室 -->
+      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-violet-500/40 shadow-xl shadow-violet-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="PM Studio AI 專案管理工作室 專案管理 PMP 需求訪談 專案企劃書 5W2H1E 利害關係人 WBS 甘特圖 關鍵路徑 CPM 燃盡圖 Sprint 敏捷 範疇說明書 ITTO 風險管理 EMV Claude API Node.js 本地端 離線 單檔版 PDF 旗艦">
+        <!-- Featured Glow -->
+        <div class="absolute -right-20 -top-20 w-48 h-48 bg-violet-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Visual Card Header / Thumbnail Banner -->
+        <div class="min-h-36 bg-gradient-to-r from-violet-950 via-slate-900 to-indigo-900 p-5 sm:p-6 relative flex flex-col justify-between border-b border-violet-500/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/25 text-violet-300 border border-violet-400/40 backdrop-blur-sm flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-crown text-violet-300"></i> 核心個人旗艦作品
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                <i class="fa-solid fa-laptop-code mr-1"></i>本地端工具
+              </span>
+            </div>
+            <span class="text-[11px] font-semibold text-violet-300 bg-violet-950/80 border border-violet-600/40 px-2.5 py-1 rounded-lg backdrop-blur-sm">
+              <i class="fa-solid fa-file-code mr-1"></i>單檔版
+            </span>
+          </div>
+
+          <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-lg shadow-violet-500/30 flex-shrink-0">
+              <i class="fa-solid fa-diagram-project"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-white text-lg sm:text-xl tracking-tight leading-snug">
+                PM Studio
+              </h3>
+              <p class="text-xs sm:text-sm text-violet-300/90 font-medium mt-0.5">
+                AI 專案管理工作室
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body Content -->
+        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
+          <!-- 100-word Description -->
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              專為專案經理打造的本地端 AI 專案管理工具。從需求訪談出發，依序生成專案企劃書、利害關係人、WBS、甘特圖、燃盡圖、範疇說明書、ITTO 與風險管理，每一步都能修改確認後再一鍵生成下一步。使用自己的 Claude API 金鑰即可啟用 AI，資料只存在自己的電腦。
+            </p>
+
+            <!-- 3 Main Features Highlights -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
+                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-comments text-violet-400"></i> 1. 訪談到企劃一氣呵成
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                  記錄多次需求訪談，AI 整理成 5W2H1E 專案企劃書與利害關係人名冊。
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
+                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-sitemap text-indigo-400"></i> 2. WBS 與自動排程
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                  拆解至工作包，以關鍵路徑法排出甘特圖，並依 Sprint 產生燃盡圖追蹤進度。
+                </p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
+                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
+                  <i class="fa-solid fa-shield-halved text-rose-400"></i> 3. 範疇、ITTO 與風險
+                </div>
+                <p class="text-slate-400 text-[11px] leading-relaxed">
+                  產出範疇說明書與 ITTO，風險以 P×I 矩陣與 EMV 分析排序應對建議。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-700/60">
+            <!-- APIs Used -->
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
+                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Claude API (Anthropic SDK)</span>
+                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Node.js</span>
+                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Streaming (Fetch ReadableStream)</span>
+                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">CPM 關鍵路徑排程</span>
+                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">SVG / Canvas 圖表</span>
+                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">LocalStorage API</span>
+              </div>
+            </div>
+
+            <!-- Application Scenario -->
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                PM 接案後快速產出企劃與排程初稿、PMP 文件與 ITTO 實務練習、專案啟動會議前的規劃準備。
+              </p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 space-y-2">
+            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web/PM-Studio%E5%96%AE%E6%AA%94%E7%89%88.html" target="_blank" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30 transition-all active:scale-[0.98]">
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+              <span>打開單檔版</span>
+            </a>
+            <p class="text-[11px] text-slate-400 text-center">
+              單一 HTML 檔即可操作完整流程並匯出 PDF，內建印刷數位孿生範例與各步驟使用說明；線上以離線範本生成，AI 生成需在本機執行完整版。
+            </p>
+          </div>
+        </div>
+      </article>
+
       <!-- Flagship Project Card: AI SmartEat 個人飲食決策管理 Web App -->
       <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-emerald-500/40 shadow-xl shadow-emerald-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="AI SmartEat 個人飲食決策管理 飲食 決策 營養 熱量 蛋白質 碳水 菜單 Google Maps 定位 Vercel 旗艦 專題">
         <!-- Featured Glow -->
@@ -445,121 +560,6 @@
               <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
               <span>打開作品 (Live Demo)</span>
             </a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Flagship Project Card 3: PM Studio AI 專案管理工作室 -->
-      <article class="project-card card-glass rounded-2xl overflow-hidden flex flex-col justify-between border-2 border-violet-500/40 shadow-xl shadow-violet-500/10 md:col-span-2 lg:col-span-3 relative" data-category="flagship" data-tags="PM Studio AI 專案管理工作室 專案管理 PMP 需求訪談 專案企劃書 5W2H1E 利害關係人 WBS 甘特圖 關鍵路徑 CPM 燃盡圖 Sprint 敏捷 範疇說明書 ITTO 風險管理 EMV Claude API Node.js 本地端 離線 單檔版 PDF 旗艦">
-        <!-- Featured Glow -->
-        <div class="absolute -right-20 -top-20 w-48 h-48 bg-violet-500/20 rounded-full blur-3xl pointer-events-none"></div>
-
-        <!-- Visual Card Header / Thumbnail Banner -->
-        <div class="min-h-36 bg-gradient-to-r from-violet-950 via-slate-900 to-indigo-900 p-5 sm:p-6 relative flex flex-col justify-between border-b border-violet-500/20">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/25 text-violet-300 border border-violet-400/40 backdrop-blur-sm flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-crown text-violet-300"></i> 核心個人旗艦作品
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
-                <i class="fa-solid fa-laptop-code mr-1"></i>本地端工具
-              </span>
-            </div>
-            <span class="text-[11px] font-semibold text-violet-300 bg-violet-950/80 border border-violet-600/40 px-2.5 py-1 rounded-lg backdrop-blur-sm">
-              <i class="fa-solid fa-file-code mr-1"></i>單檔版
-            </span>
-          </div>
-
-          <div class="flex items-start sm:items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white text-xl shadow-lg shadow-violet-500/30 flex-shrink-0">
-              <i class="fa-solid fa-diagram-project"></i>
-            </div>
-            <div>
-              <h3 class="font-extrabold text-white text-lg sm:text-xl tracking-tight leading-snug">
-                PM Studio
-              </h3>
-              <p class="text-xs sm:text-sm text-violet-300/90 font-medium mt-0.5">
-                AI 專案管理工作室
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Body Content -->
-        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
-          <!-- 100-word Description -->
-          <div class="space-y-3">
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              專為專案經理打造的本地端 AI 專案管理工具。從需求訪談出發，依序生成專案企劃書、利害關係人、WBS、甘特圖、燃盡圖、範疇說明書、ITTO 與風險管理，每一步都能修改確認後再一鍵生成下一步。使用自己的 Claude API 金鑰即可啟用 AI，資料只存在自己的電腦。
-            </p>
-
-            <!-- 3 Main Features Highlights -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
-              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
-                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
-                  <i class="fa-solid fa-comments text-violet-400"></i> 1. 訪談到企劃一氣呵成
-                </div>
-                <p class="text-slate-400 text-[11px] leading-relaxed">
-                  記錄多次需求訪談，AI 整理成 5W2H1E 專案企劃書與利害關係人名冊。
-                </p>
-              </div>
-
-              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
-                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
-                  <i class="fa-solid fa-sitemap text-indigo-400"></i> 2. WBS 與自動排程
-                </div>
-                <p class="text-slate-400 text-[11px] leading-relaxed">
-                  拆解至工作包，以關鍵路徑法排出甘特圖，並依 Sprint 產生燃盡圖追蹤進度。
-                </p>
-              </div>
-
-              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs">
-                <div class="font-bold text-white mb-1 flex items-center gap-1.5">
-                  <i class="fa-solid fa-shield-halved text-rose-400"></i> 3. 範疇、ITTO 與風險
-                </div>
-                <p class="text-slate-400 text-[11px] leading-relaxed">
-                  產出範疇說明書與 ITTO，風險以 P×I 矩陣與 EMV 分析排序應對建議。
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-700/60">
-            <!-- APIs Used -->
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1.5 flex items-center gap-1">
-                <i class="fa-solid fa-code text-indigo-400"></i> 使用 API / 技術：
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Claude API (Anthropic SDK)</span>
-                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Node.js</span>
-                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">Streaming (Fetch ReadableStream)</span>
-                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">CPM 關鍵路徑排程</span>
-                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">SVG / Canvas 圖表</span>
-                <span class="px-2.5 py-0.5 rounded bg-slate-800 text-[10px] text-indigo-300 border border-slate-700">LocalStorage API</span>
-              </div>
-            </div>
-
-            <!-- Application Scenario -->
-            <div>
-              <div class="text-[11px] font-semibold text-slate-400 mb-1 flex items-center gap-1">
-                <i class="fa-solid fa-bullseye text-rose-400"></i> 應用場景：
-              </div>
-              <p class="text-[11px] text-slate-300 leading-relaxed">
-                PM 接案後快速產出企劃與排程初稿、PMP 文件與 ITTO 實務練習、專案啟動會議前的規劃準備。
-              </p>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="pt-2 space-y-2">
-            <a href="Vibe%20coding%20%E4%BD%9C%E5%93%81/Web/PM-Studio%E5%96%AE%E6%AA%94%E7%89%88.html" target="_blank" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30 transition-all active:scale-[0.98]">
-              <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-              <span>打開單檔版</span>
-            </a>
-            <p class="text-[11px] text-slate-400 text-center">
-              單一 HTML 檔即可操作完整流程並匯出 PDF，內建印刷數位孿生範例與各步驟使用說明；線上以離線範本生成，AI 生成需在本機執行完整版。
-            </p>
           </div>
         </div>
       </article>
