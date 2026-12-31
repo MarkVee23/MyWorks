@@ -34,7 +34,7 @@
     2. 🗂️ WBS 拆解至工作包，以關鍵路徑法（CPM）排出甘特圖，並依 Sprint 產生燃盡圖。
     3. 🛡️ 產出範疇說明書與 ITTO，風險以 P×I 矩陣與 EMV 分析排序應對建議。
   * **使用技術**：Claude API (Anthropic SDK), Node.js, Streaming (Fetch ReadableStream), CPM 關鍵路徑排程, SVG / Canvas 圖表, LocalStorage API。
-  * **單檔版**：單一 HTML 檔即可操作完整流程並匯出 PDF，內建印刷數位孿生範例與各步驟使用說明。
+  * **單檔版**：單一 HTML 檔即可操作完整流程並匯出 PDF，內建品牌官網改版、運動揪團 App、咖啡店開幕三個虛構範例與各步驟使用說明。
 
 * **[AI SmartEat 個人飲食決策管理 Web App](https://smart-eating-drab.vercel.app)**
   * **簡介**：專為追求健康與體態目標者打造的 AI 飲食決策系統。結合多模態視覺辨識與地理定位演算法，拍照秒解熱量營養素並追蹤長週期趨勢；更可解析菜單或地圖定位探索周邊店家，智慧推薦最佳餐點組合。
